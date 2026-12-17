@@ -11,7 +11,7 @@ Há três jeitos, do mais fácil ao mais técnico.
 ### 1. Pelo painel (diretoria)
 
 1. Entre em **https://app.pagescms.org** com sua conta do GitHub.
-2. Abra este repositório. Aparece um menu com Eventos, Encontros, Hall da Fama, Projetos, Pesquisa, Gradiente, Diretoria, História e Configurações.
+2. Abra este repositório. Aparece um menu com Eventos, Encontros, Hall da Fama, Projetos, Pesquisa, Gradiente, Integrantes, História e Configurações.
 3. Edite ou crie o que precisar e clique em **Salvar**.
 4. Em cerca de um minuto o site está atualizado (acompanhe na aba **Actions** do repositório).
 
@@ -49,7 +49,7 @@ npm run build     # gera o site final em dist/
 | Projetos da liga (com texto da página) | `src/content/projetos/*.md` |
 | Pesquisa dos membros | `src/content/pesquisas/*.md` |
 | Edições da Gradiente | `src/content/edicoes/*.md` + PDF em `public/gradiente/` |
-| Diretoria | `src/content/pessoas.yml` |
+| Integrantes | `src/content/pessoas.yml` |
 | Linha do tempo | `src/content/historia.yml` |
 | E-mail, Instagram, número de membros etc. | `src/data/site.json` |
 | Cores e fontes | `src/styles/global.css` |

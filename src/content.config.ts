@@ -92,7 +92,7 @@ const encontros = defineCollection({
 
 const pessoas = defineCollection({
   loader: file("./src/content/pessoas.yml"),
-  schema: z.object({ nome: z.string(), papel: z.string(), foto: z.string().optional() }),
+  schema: z.object({ nome: z.string(), papel: z.string().optional(), foto: z.string().optional() }),
 });
 
 const historia = defineCollection({

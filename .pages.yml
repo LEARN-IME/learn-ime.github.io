@@ -85,14 +85,14 @@ content:
       - { name: destaque, label: Mostrar em destaque no topo, type: boolean, default: false }
 
   - name: pessoas
-    label: Diretoria
+    label: Integrantes
     type: file
     path: src/content/pessoas.yml
     list: true
     fields:
       - { name: id, label: Identificador (único, sem espaços), type: string, required: true }
       - { name: nome, label: Nome, type: string, required: true }
-      - { name: papel, label: Cargo, type: string, required: true }
+      - { name: papel, label: Curso ou área (opcional), type: string, description: "Uma linha curta embaixo do nome. Ex.: Ciência da Computação, 2024" }
       - { name: foto, label: Foto, type: image, options: { media: imagens, path: pessoas } }
 
   # ---------------------------------------------------------------- projetos e pesquisa
