@@ -11,10 +11,10 @@
   "gradiente": {
     "sobre": "",
     "secoes": {
-      "panorama": "",
-      "horizonte": "",
-      "fronteira": "",
-      "perspectiva": ""
+      "panorama": "O que aconteceu na área: as notícias de IA e aprendizado de máquina que marcaram o período.",
+      "horizonte": "Para onde a área caminha: tendências, ferramentas e aplicações que estão surgindo.",
+      "fronteira": "Pesquisa de ponta explicada: artigos recentes e as ideias por trás deles.",
+      "perspectiva": "Opinião e reflexão: textos sobre ética, carreira e os rumos da inteligência artificial."
     }
   }
 }

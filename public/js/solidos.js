@@ -23,9 +23,12 @@
       const V = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(v => v.map(x => x * 1.35));
       return { V, E: arestasPorDist(V, 2 * 1.35 ** 2) };
     },
+    // Gradiente: pirâmide de base triangular (tetraedro regular) com a ponta para cima.
+    // Gira em torno do próprio eixo, vista um pouco de cima: nunca fica de perfil (achatada).
     tetraedro: () => {
-      const V = [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(v => v.map(x => x * 1.4));
-      return { V, E: arestasPorDist(V, 8 * 1.4 ** 2) };
+      const R = 2.05, yb = R / 3, rb = R * Math.sqrt(8) / 3, dy = (R - yb) / 2;
+      const V = [[0, -R + dy, 0], ...[0, 1, 2].map((k) => { const t = k * 2 * Math.PI / 3; return [rb * Math.cos(t), yb + dy, rb * Math.sin(t)]; })];
+      return { V, E: [[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]], piramide: true };
     },
     prisma: () => {
       const V = [];
@@ -88,7 +91,7 @@
     const cor = el.dataset.cor || "currentColor";
     const vel = parseFloat(el.dataset.vel || "1");
     const traco = parseFloat(el.dataset.traco || "1.4");
-    const { V, E, F, dim, eixo, face } = SOLIDOS[tipo]();
+    const { V, E, F, dim, eixo, face, piramide } = SOLIDOS[tipo]();
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", "-2 -2 4 4");
     svg.setAttribute("aria-hidden", "true");
@@ -132,7 +135,10 @@
           const f = 2.2 / (3 - w);
           p = [x * f, y * f, z * f];
         }
-        p = face
+        p = piramide
+          // gira no próprio eixo vertical; a inclinação mostra sempre a base e as três faces
+          ? rot(rot(p, 0, k * 0.9 + semente + mx * 0.8, 0), -0.38 + Math.sin(k * 0.7 + semente) * 0.08 + my * 0.3, 0, 0)
+          : face
           // quase de frente para uma face, com a face de trás deslocada para cima e à esquerda, como no guia
           ? rot(p, -0.33 + k * 0.55 + Math.sin(k * 1.3 + semente) * 0.35 + my * 0.5, 0.35 + k * 0.9 + mx * 0.6, -0.1 + Math.sin(k * 0.8 + semente) * 0.4)
           : eixo

@@ -4,7 +4,6 @@ import Capa from "../../components/Capa.astro";
 import Secs from "../../components/Secs.astro";
 import { getCollection } from "astro:content";
 import escada from "../../assets/marca/gradiente-escada.svg?raw";
-import simbolo from "../../assets/marca/gradiente-simbolo.svg?raw";
 import { u, n2, mes, SECOES } from "../../lib/util";
 import textos from "../../data/textos.json";
 const T = textos.gradiente as { sobre: string; secoes: Record<string, string> };
@@ -16,7 +15,7 @@ const logo = escada.replace('role="img" aria-label="Gradiente"', 'aria-hidden="t
 <Base titulo="Gradiente" pagina="gradiente" tema="claro" marca="gradiente" descricao="Gradiente, a newsletter do LEARN.">
   <div class="grade abertura">
     <h1 class="escada c1-4"><span class="sr">Gradiente</span><span set:html={logo} /></h1>
-    <div class="simbolo c4-6" set:html={simbolo} />
+    <div class="simbolo c4-6" data-solido="tetraedro" data-cor="var(--noite)" data-traco="2.6" aria-hidden="true"></div>
     <div class="c4-6 recuo" style="align-self:end;grid-row:2">
       <p class="lede">A newsletter do LEARN.{T.sobre && ` ${T.sobre}`} Cada edição tem quatro seções fixas.</p>
       {anos.length > 1 && (
@@ -77,7 +76,7 @@ const logo = escada.replace('role="img" aria-label="Gradiente"', 'aria-hidden="t
   .escada { margin: 0; grid-row: 1 / 3; }
   .escada svg { display: block; width: min(100%, 720px); height: auto; }
   .simbolo { grid-row: 1; justify-self: end; align-self: center; width: clamp(150px, 20vw, 300px); color: var(--noite); }
-  .simbolo svg { display: block; width: 100%; height: auto; }
+  .simbolo { aspect-ratio: 1; }
 
   /* as 4 seções que toda edição tem */
   .quatro { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--noite); margin-top: 8px; }
@@ -97,7 +96,7 @@ const logo = escada.replace('role="img" aria-label="Gradiente"', 'aria-hidden="t
   /* celular: logo, símbolo e texto em sequência, sem disputar as mesmas linhas da grade */
   @media (max-width: 860px) {
     .escada, .simbolo, .abertura > .recuo { grid-row: auto !important; }
-    .simbolo { justify-self: end; width: clamp(110px, 34vw, 170px); margin: 20px 0 8px; }
+    .simbolo { justify-self: center; width: min(72vw, 320px); margin: 28px 0 16px; }
   }
   @media (max-width: 560px) { .quatro { grid-template-columns: 1fr; gap: 18px 0; } .quatro div { padding-right: 0; } }
 </style>
