@@ -1,5 +1,6 @@
 ---
 nome: "Gradiente"
+tipo: recorrente
 estado: em andamento
 area: "Newsletter"
 solido: tetraedro

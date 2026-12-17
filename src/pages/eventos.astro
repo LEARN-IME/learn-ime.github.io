@@ -5,6 +5,9 @@ import { u, dia, mes } from "../lib/util";
 
 const hoje = new Date();
 const todos = await getCollection("eventos");
+// eventos que são edição de um projeto recorrente (ex.: LEARN Talks) levam o nome da série
+const series = new Map((await getCollection("projetos")).map((p) => [p.id, p.data.nome]));
+const serie = (e: (typeof todos)[number]) => (e.data.projeto ? series.get(e.data.projeto.id) : undefined);
 const proximos = todos.filter((e) => e.data.data >= hoje).sort((a, b) => +a.data.data - +b.data.data);
 const passados = todos.filter((e) => e.data.data < hoje).sort((a, b) => +b.data.data - +a.data.data);
 const anos = [...new Set(passados.map((e) => e.data.data.getUTCFullYear()))];
@@ -32,6 +35,7 @@ const anos = [...new Set(passados.map((e) => e.data.data.getUTCFullYear()))];
                 <div class="data"><b>{dia(e.data.data)}</b><span class="mono">{mes(e.data.data)} {e.data.data.getUTCFullYear()}</span></div>
                 <div>
                   <span class={`tag mono ${e.data.tipo === "organizado" ? "org" : "part"}`}>{e.data.tipo === "organizado" ? "organizado pelo LEARN" : "participação"}</span>
+                  {serie(e) && <span class="mono serie">{serie(e)}</span>}
                   <h3>{e.data.nome}</h3><p>{e.data.resumo}</p><span class="mono sub">{e.data.local}{e.data.link && " · saiba mais ↗"}</span>
                 </div>
               </a>
@@ -50,7 +54,7 @@ const anos = [...new Set(passados.map((e) => e.data.data.getUTCFullYear()))];
             {passados.filter((e) => e.data.data.getUTCFullYear() === a).map((e) => (
               <li class="passado" data-tipo={e.data.tipo}><a href={u(e.data.link || "/eventos")}>
                 <span class="mono apagado">{dia(e.data.data)} {mes(e.data.data)}</span>
-                <span><b>{e.data.nome}</b><span class="sub">{e.data.resumo} · {e.data.local}</span></span>
+                <span>{serie(e) && <span class="mono serie">{serie(e)}</span>}<b>{e.data.nome}</b><span class="sub">{e.data.resumo} · {e.data.local}</span></span>
                 <span class={`tag mono ${e.data.tipo === "organizado" ? "org" : "part"}`}>{e.data.tipo === "organizado" ? "organizado pelo LEARN" : "participação"}</span>
               </a></li>
             ))}
@@ -84,6 +88,8 @@ const anos = [...new Set(passados.map((e) => e.data.data.getUTCFullYear()))];
   .ev:hover h3 { color: var(--azul-claro); }
   .ev p { margin: 0 0 18px; color: var(--sub); }
   .tag { color: var(--sub); }
+  .serie { display: block; color: var(--azul-claro); font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; }
+  .ev .serie { margin-top: 14px; } .ev .serie + h3 { margin-top: 4px; }
   .org { --c: var(--l-bebe); } .part { --c: var(--l-cinza); }
 
   /* passados: por ano, como a linha do tempo do Sobre */

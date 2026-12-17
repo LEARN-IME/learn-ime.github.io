@@ -31,3 +31,9 @@ body:
   - type: input
     id: link
     attributes: { label: Link (inscrição, página do evento ou fotos) }
+  - type: dropdown
+    id: projeto
+    attributes:
+      label: Faz parte de um projeto recorrente?
+      description: "Ex.: uma LEARN Talk. O evento aparece também na página do projeto."
+      options: [não, learn-talks, crash-course]

@@ -5,8 +5,10 @@ import Avatar from "../components/Avatar.astro";
 import { getCollection } from "astro:content";
 import { u, CORES_LEARN } from "../lib/util";
 import site from "../data/site.json";
+import { edicoesPorProjeto, etiqueta, nEdicoes } from "../lib/projetos";
 
 const projetos = (await getCollection("projetos")).sort((a, b) => a.data.ordem - b.data.ordem || (b.data.ano ?? 0) - (a.data.ano ?? 0));
+const eds = await edicoesPorProjeto();
 const pesquisas = (await getCollection("pesquisas")).sort((a, b) => b.data.ano - a.data.ano);
 ---
 <Base titulo="Projetos" pagina="projetos" tema="escuro">
@@ -21,9 +23,11 @@ const pesquisas = (await getCollection("pesquisas")).sort((a, b) => b.data.ano -
       <div class="mural c1-6">
         {projetos.map((p, i) => (
           <a class="proj" href={u(p.data.pagina || `/projetos/${p.id}`)}>
-            <div class="topo-p mono"><span>{[p.data.ano, p.data.area].filter(Boolean).join(" · ")}</span><span class="tag" style={`--c:${p.data.estado === "concluído" ? "var(--nevoa)" : "var(--l-bebe)"}`}>{p.data.estado}</span></div>
-            <div data-solido={p.data.solido} data-cor={CORES_LEARN[i % CORES_LEARN.length]} aria-hidden="true"></div>
-            <div><h3>{p.data.nome}</h3>{p.data.resumo && <span class="sub">{p.data.resumo}</span>}</div>
+            {(() => { const lista = eds.get(p.id) ?? []; const t = etiqueta(p, lista); const rec = p.data.tipo === "recorrente"; return (<>
+              <div class="topo-p mono"><span>{rec ? ["recorrente", lista.length && nEdicoes(lista.length)].filter(Boolean).join(" · ") : [p.data.ano, p.data.area].filter(Boolean).join(" · ")}</span><span class="tag" style={`--c:${t.viva ? "var(--l-bebe)" : "var(--nevoa)"}`}>{t.texto}</span></div>
+              <div data-solido={p.data.solido} data-cor={CORES_LEARN[i % CORES_LEARN.length]} aria-hidden="true"></div>
+              <div><h3>{p.data.nome}</h3>{(p.data.resumo || rec) && <span class="sub">{p.data.resumo || p.data.area}</span>}</div>
+            </>); })()}
           </a>
         ))}
       </div>

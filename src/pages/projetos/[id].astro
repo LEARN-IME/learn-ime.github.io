@@ -1,7 +1,8 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { getCollection, render } from "astro:content";
-import { u } from "../../lib/util";
+import { u, dia, mes } from "../../lib/util";
+import { edicoesPorProjeto, etiqueta, nEdicoes } from "../../lib/projetos";
 
 export async function getStaticPaths() {
   const todos = (await getCollection("projetos")).sort((a, b) => a.data.ordem - b.data.ordem || (b.data.ano ?? 0) - (a.data.ano ?? 0));
@@ -13,6 +14,19 @@ export async function getStaticPaths() {
 const { p, ant, prox } = Astro.props;
 const { Content } = await render(p);
 const d = p.data;
+const rec = d.tipo === "recorrente";
+const eds = (await edicoesPorProjeto()).get(p.id) ?? [];
+const estado = etiqueta(p, eds).texto;
+// a próxima ou a que está acontecendo ganha destaque no topo; o resto vira histórico por ano
+const atual = eds.find((e) => e.situacao === "em curso") ?? eds.filter((e) => e.situacao === "próxima").at(-1);
+const historico = eds.filter((e) => e !== atual && e.situacao === "realizada");
+const futuras = eds.filter((e) => e !== atual && e.situacao === "próxima").reverse();
+const anos = [...new Set(historico.map((e) => e.inicio.getUTCFullYear()))];
+const quando = (e: (typeof eds)[number]) => {
+  const ini = `${dia(e.inicio)} ${mes(e.inicio)} ${e.inicio.getUTCFullYear()}`;
+  if (!e.fim || +e.fim === +e.inicio) return ini;
+  return `${ini} → ${dia(e.fim)} ${mes(e.fim)} ${e.fim.getUTCFullYear()}`;
+};
 ---
 <Base titulo={`${d.nome} · Projetos`} pagina="projetos" tema="claro" descricao={d.resumo}>
   <div class="grade abertura">
@@ -24,8 +38,10 @@ const d = p.data;
     <div class="c4-6 recuo" style="display:grid;gap:28px">
       <div class="arte" data-solido={d.solido} data-cor="var(--l-azul-escuro)" data-traco="1.6" aria-hidden="true"></div>
       <dl class="ficha mono">
-        {d.ano && <div><dt>ano</dt><dd>{d.ano}</dd></div>}
-        <div><dt>estado</dt><dd>{d.estado}</dd></div>
+        {rec && <div><dt>formato</dt><dd>recorrente{d.ano && `, desde ${d.ano}`}</dd></div>}
+        {!rec && d.ano && <div><dt>ano</dt><dd>{d.ano}</dd></div>}
+        <div><dt>estado</dt><dd>{estado}</dd></div>
+        {rec && <div><dt>edições</dt><dd>{eds.length ? nEdicoes(eds.length) : "nenhuma registrada ainda"}</dd></div>}
         <div><dt>área</dt><dd>{d.area}</dd></div>
         {d.pessoas && <div><dt>pessoas</dt><dd>{d.pessoas}</dd></div>}
         {(d.codigo || d.relatorio) && (
@@ -43,6 +59,48 @@ const d = p.data;
       <div class="grade">
         <div class="c1 mono sub">Sobre o projeto</div>
         <div class="c2-6 recuo texto"><Content /></div>
+      </div>
+    </section>
+  )}
+  {rec && (
+    <section class="bloco" aria-labelledby="t-eds">
+      <div class="grade">
+        <h2 class="c1 mono sub" id="t-eds" style="font-size:inherit;margin:0">Edições</h2>
+        <div class="c2-6 recuo">
+          {atual && (
+            <a class="ed-atual" href={u(atual.link || atual.material || `/projetos/${p.id}`)}>
+              <span class="tag mono" style="--c:var(--l-azul-escuro)">{atual.situacao === "em curso" ? "acontecendo agora" : "próxima edição"}</span>
+              <h3>{atual.nome}</h3>
+              <span class="mono">{quando(atual)}{atual.local && ` · ${atual.local}`}</span>
+              {atual.resumo && <p>{atual.resumo}</p>}
+              {atual.pessoas && <span class="sub">{atual.pessoas}</span>}
+              {atual.link && <span class="mono seta-link">inscrição e detalhes ↗</span>}
+            </a>
+          )}
+          {futuras.length > 0 && (
+            <ul class="eds">
+              {futuras.map((e) => <li><span class="mono">{quando(e)}</span><span><b>{e.nome}</b>{e.resumo && <span class="sub">{e.resumo}</span>}</span><span class="tag mono" style="--c:var(--l-aco)">próxima</span></li>)}
+            </ul>
+          )}
+          {anos.map((a) => (
+            <div class="ed-ano">
+              <span>{a}</span>
+              <ul class="eds">
+                {historico.filter((e) => e.inicio.getUTCFullYear() === a).map((e) => (
+                  <li>
+                    <span class="mono sub">{quando(e)}</span>
+                    <span>
+                      <b>{e.link ? <a href={u(e.link)}>{e.nome}</a> : e.nome}</b>
+                      {(e.resumo || e.pessoas || e.local) && <span class="sub">{[e.resumo, e.pessoas, e.local].filter(Boolean).join(" · ")}</span>}
+                    </span>
+                    <span class="mono">{e.material && <a class="seta-link" href={u(e.material)}>material ↗</a>}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {eds.length === 0 && <p class="sub" style="margin:0">Nenhuma edição registrada ainda.</p>}
+        </div>
       </div>
     </section>
   )}
@@ -68,5 +126,18 @@ const d = p.data;
   .texto img { max-width: 100%; height: auto; margin: 1.4em 0; }
   .texto h2, .texto h3 { font-family: var(--f-display); margin: 1.6em 0 .5em; }
   .texto a { color: var(--azul-texto); }
+  /* edições de projeto recorrente */
+  .ed-atual { display: grid; gap: 8px; justify-items: start; padding: 28px; margin-bottom: 40px; border: 1px solid var(--noite); text-decoration: none; transition: background .25s; }
+  .ed-atual:hover { background: color-mix(in srgb, var(--l-bebe) 35%, transparent); }
+  .ed-atual h3 { margin: 10px 0 0; font: 700 clamp(28px, 3vw, 44px)/1 var(--f-display); letter-spacing: -.02em; }
+  .ed-atual p { margin: 6px 0 0; font-size: 18px; max-width: 56ch; }
+  .eds { list-style: none; margin: 0; padding: 0; }
+  .eds li { display: grid; grid-template-columns: 190px 1fr auto; gap: 20px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--linha); }
+  .eds b { display: block; font: 600 clamp(18px, 1.6vw, 22px)/1.2 var(--f-display); }
+  .eds b a { text-decoration: none; } .eds b a:hover { color: var(--azul-texto); }
+  .ed-ano { display: grid; grid-template-columns: 120px 1fr; gap: 24px; padding: 20px 0; border-top: 1px solid var(--noite); }
+  .ed-ano > span { font: 600 clamp(32px, 3.6vw, 52px)/1 var(--f-display); color: transparent; -webkit-text-stroke: 1px var(--noite); }
+  .ed-ano .eds li:first-child { border-top: 0; padding-top: 4px; }
+  @media (max-width: 860px) { .eds li, .ed-ano { grid-template-columns: 1fr; gap: 4px; } }
   .navp { display: flex; justify-content: space-between; border-top: 1px solid var(--noite); padding-top: 18px; margin-top: 24px; }
 </style>

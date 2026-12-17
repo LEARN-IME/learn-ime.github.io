@@ -54,7 +54,8 @@ let caminho, conteudo, titulo;
 if (etiquetas.includes("evento")) {
   const data = c("Data");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) throw new Error(`Data inválida: "${data}". Use AAAA-MM-DD.`);
-  const fm = { nome: c("Nome do evento"), data, local: c("Local"), tipo: c("Tipo"), resumo: c("Resumo (uma linha)"), link: c("Link (inscrição, página do evento ou fotos)") };
+  const fm = { nome: c("Nome do evento"), data, local: c("Local"), tipo: c("Tipo"), resumo: c("Resumo (uma linha)"), link: c("Link (inscrição, página do evento ou fotos)"),
+    projeto: c("Faz parte de um projeto recorrente?") === "não" ? "" : c("Faz parte de um projeto recorrente?") };
   caminho = `src/content/eventos/${data}-${slug(fm.nome)}.md`;
   conteudo = `---\n${yaml(fm).replace(/^data: "(.*)"$/m, "data: $1")}\n---\n`;
   titulo = `Evento: ${fm.nome}`;

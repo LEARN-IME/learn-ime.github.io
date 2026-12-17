@@ -43,6 +43,14 @@ content:
             - { value: participação, label: Participação do LEARN }
       - { name: resumo, label: Resumo (uma linha), type: string, required: true }
       - { name: link, label: Link (inscrição, página do evento ou fotos), type: string }
+      - name: projeto
+        label: Faz parte de um projeto recorrente?
+        type: select
+        description: "Ex.: cada LEARN Talk. O evento aparece aqui em Eventos e também na página do projeto."
+        options:
+          values:
+            - { value: learn-talks, label: LEARN Talks }
+            - { value: crash-course, label: Crash Course }
 
   - name: encontros
     label: Encontros de estudo
@@ -108,10 +116,19 @@ content:
     fields:
       - { name: nome, label: Nome, type: string, required: true }
       - { name: ano, label: Ano de início, type: number }
+      - name: tipo
+        label: Formato
+        type: select
+        default: pontual
+        options:
+          values:
+            - { value: pontual, label: Pontual (acontece uma vez) }
+            - { value: recorrente, label: Recorrente (tem edições, como Crash Course e LEARN Talks) }
       - name: estado
         label: Estado
         type: select
         required: true
+        description: "Recorrente: 'em andamento' = a série continua; 'concluído' = a série acabou. A situação de cada edição sai das datas."
         options: { values: [em andamento, concluído] }
       - { name: area, label: Área, type: string, required: true }
       - { name: resumo, label: Resumo (uma linha), type: string }
@@ -133,6 +150,20 @@ content:
       - { name: relatorio, label: Link do relatório, type: string }
       - { name: pagina, label: Página própria no site (opcional), type: string, description: "Ex.: /gradiente. Deixe vazio para usar a página padrão do projeto." }
       - { name: ordem, label: Ordem na lista, type: number, default: 10 }
+      - name: edicoes
+        label: Edições (só para recorrentes)
+        type: object
+        list: true
+        description: "Uma por turma/edição. Edições que são eventos (como as LEARN Talks) se cadastram em Eventos, não aqui."
+        fields:
+          - { name: nome, label: Nome da edição, type: string, required: true, description: "Ex.: 2025 · 1º semestre" }
+          - { name: inicio, label: Início, type: date, required: true, options: { format: yyyy-MM-dd } }
+          - { name: fim, label: Fim (vazio se for um dia só), type: date, options: { format: yyyy-MM-dd } }
+          - { name: resumo, label: Resumo (uma linha), type: string }
+          - { name: pessoas, label: Quem organizou ou ministrou, type: string }
+          - { name: local, label: Local, type: string }
+          - { name: link, label: Link de inscrição ou da página da edição, type: string }
+          - { name: material, label: Material (slides, gravações, repositório), type: string }
       - { name: body, label: Texto da página do projeto, type: rich-text, options: { media: imagens, path: projetos } }
 
   - name: pesquisas

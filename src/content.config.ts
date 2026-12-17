@@ -1,6 +1,6 @@
 // Esquema do conteúdo do site. Cada coleção é uma pasta em src/content/ (um arquivo por item)
 // ou um arquivo .yml (listas curtas). O build falha com uma mensagem clara se um campo estiver errado.
-import { defineCollection } from "astro:content";
+import { defineCollection, reference } from "astro:content";
 import { glob, file } from "astro/loaders";
 import { z } from "astro/zod";
 
@@ -16,6 +16,8 @@ const eventos = defineCollection({
     tipo: z.enum(["organizado", "participação"]),
     resumo: z.string(),
     link: z.string().optional(),
+    // projeto recorrente de que o evento é uma edição (ex.: uma LEARN Talk): aparece também na página do projeto
+    projeto: reference("projetos").optional(),
   }),
 });
 
@@ -48,11 +50,27 @@ const pesquisas = defineCollection({
   }),
 });
 
+// Edição de um projeto recorrente (ex.: uma turma do Crash Course). A situação (próxima, em curso,
+// realizada) sai das datas, ninguém precisa trocar à mão.
+const edicao = z.object({
+  nome: z.string(),                         // ex.: "2025 · 1º semestre"
+  inicio: z.coerce.date(),
+  fim: z.coerce.date().optional(),          // vazio = um dia só
+  resumo: z.string().optional(),
+  pessoas: z.string().optional(),
+  local: z.string().optional(),
+  link: z.string().optional(),              // inscrição ou página da edição
+  material: z.string().optional(),          // slides, gravações, repositório
+});
+
 const projetos = defineCollection({
   loader: md("projetos"),
   schema: z.object({
     nome: z.string(),
     ano: z.number().int().optional(),
+    // recorrente = acontece em edições (Crash Course, LEARN Talks, Gradiente); pontual = uma vez só
+    tipo: z.enum(["pontual", "recorrente"]).default("pontual"),
+    // num recorrente: "em andamento" = a série continua; "concluído" = a série acabou
     estado: z.enum(["em andamento", "concluído"]),
     area: z.string(),
     resumo: z.string().optional(),
@@ -62,6 +80,7 @@ const projetos = defineCollection({
     relatorio: z.string().optional(),
     pagina: z.string().optional(), // se o projeto tem página própria no site (ex.: /gradiente)
     ordem: z.number().default(0),
+    edicoes: z.array(edicao).default([]),
   }),
 });
 
