@@ -111,7 +111,7 @@ body.claro .cab { background: color-mix(in srgb, var(--papel) 92%, transparent);
 .titulo-pag { margin: 0; font: 700 clamp(52px, 9vw, 150px)/.88 var(--f-display); letter-spacing: -.02em; }
 .lede { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; max-width: 38ch; margin: 0; color: var(--sub); align-self: end; }
 
-section.bloco { border-top: 1px solid var(--regua); padding-block: clamp(64px, 9vw, 130px); position: relative; z-index: 1; }
+section.bloco { border-top: 1px solid var(--regua); padding-block: clamp(44px, 5.5vw, 80px); position: relative; z-index: 1; }
 h2.sec { margin: 0; font: 700 clamp(38px, 5.5vw, 84px)/.92 var(--f-display); letter-spacing: -.015em; }
 h3 { font-family: var(--f-display); }
 
