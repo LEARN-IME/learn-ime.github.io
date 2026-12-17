@@ -60,17 +60,3 @@ Eventos com data no futuro aparecem em "Próximos"; os que já passaram vão par
 
 Os sólidos disponíveis para projetos e pesquisas são: `cubo`, `octaedro`, `tetraedro`, `tesseract`, `prisma` e `estrela`.
 Na Gradiente cada seção tem o seu: Panorama (cubo), Horizonte (octaedro), Fronteira (tesseract), Perspectiva (octaedro estrelado).
-
-## Primeira publicação (uma vez só)
-
-1. Crie o repositório no GitHub (de preferência numa organização do LEARN) e envie esta pasta.
-2. Em **Settings → Pages**, em *Source*, escolha **GitHub Actions**.
-3. Crie as etiquetas **`aprovado`**, `conteúdo`, `evento`, `conquista`, `pesquisa` e `site` em **Issues → Labels**.
-4. Em **Settings → Actions → General**, marque *Allow GitHub Actions to create and approve pull requests*.
-5. Para usar o domínio próprio (www.learn.com.br), configure-o em **Settings → Pages → Custom domain**.
-
-## Antes de publicar
-
-- Textos de Reuniões, Participe e Gradiente ficam em **Textos das páginas** no painel; cada bloco só aparece no site depois de preenchido.
-- Nomes e fotos de membros só com autorização de cada pessoa.
-- A fonte oficial do manual (TT Commons Pro) é paga; o site usa Readex Pro, a alternativa indicada no manual.
