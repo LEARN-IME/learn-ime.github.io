@@ -31,4 +31,4 @@ Espera-se conhecimento elementar de cálculo diferencial, álgebra linear e esta
 
 ## Organização e Programa
 Buscamos abordar conteúdos básicos à área ao longo de encontros semanais por, aproximadamente, 1 mês.
-Trtaremos, assim, desde classificadores e regressores simples até redes neurais. O programa é mutável a depender da edição (ver página da edição e interesse).
+Trataremos, assim, desde classificadores e regressores simples até redes neurais. O programa é mutável a depender da edição (ver página da edição e interesse).
