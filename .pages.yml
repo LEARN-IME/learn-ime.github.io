@@ -42,7 +42,7 @@ content:
             - { value: organizado, label: Organizado pelo LEARN }
             - { value: participação, label: Participação do LEARN }
       - { name: resumo, label: Resumo (uma linha), type: string, required: true }
-      - { name: link, label: Link (inscrição, página do evento ou fotos), type: string }
+      - { name: link, label: "Link (inscrição, página do evento ou fotos)", type: string }
       - name: projeto
         label: Faz parte de um projeto recorrente?
         type: select
@@ -98,7 +98,7 @@ content:
     path: src/content/pessoas.yml
     list: true
     fields:
-      - { name: id, label: Identificador (único, sem espaços), type: string, required: true }
+      - { name: id, label: "Identificador (único, sem espaços)", type: string, required: true }
       - { name: nome, label: Nome, type: string, required: true }
       - { name: papel, label: Curso ou área (opcional), type: string, description: "Uma linha curta embaixo do nome. Ex.: Ciência da Computação, 2024" }
       - { name: foto, label: Foto, type: image, options: { media: imagens, path: pessoas } }
@@ -123,7 +123,7 @@ content:
         options:
           values:
             - { value: pontual, label: Pontual (acontece uma vez) }
-            - { value: recorrente, label: Recorrente (tem edições, como Crash Course e LEARN Talks) }
+            - { value: recorrente, label: "Recorrente (tem edições, como Crash Course e LEARN Talks)" }
       - name: estado
         label: Estado
         type: select
@@ -163,7 +163,7 @@ content:
           - { name: pessoas, label: Quem organizou ou ministrou, type: string }
           - { name: local, label: Local, type: string }
           - { name: link, label: Link de inscrição ou da página da edição, type: string }
-          - { name: material, label: Material (slides, gravações, repositório), type: string }
+          - { name: material, label: "Material (slides, gravações, repositório)", type: string }
       - { name: body, label: Texto da página do projeto, type: rich-text, options: { media: imagens, path: projetos } }
 
   - name: pesquisas
@@ -185,7 +185,7 @@ content:
         options: { values: [Iniciação científica, TCC, Mestrado, Doutorado, Artigo, Outro] }
       - { name: orientacao, label: Orientação, type: string }
       - { name: ano, label: Ano, type: number, required: true }
-      - { name: link, label: Link (artigo, repositório, pôster), type: string }
+      - { name: link, label: "Link (artigo, repositório, pôster)", type: string }
       - { name: foto, label: Foto de quem pesquisa (aparece redonda), type: image, options: { media: imagens, path: pesquisas } }
       - { name: imagem, label: Imagem do trabalho (escolhida por quem pesquisa), type: image, options: { media: imagens, path: pesquisas } }
       - *solido
@@ -257,7 +257,7 @@ content:
     path: src/content/historia.yml
     list: true
     fields:
-      - { name: id, label: Identificador (único, sem espaços), type: string, required: true }
+      - { name: id, label: "Identificador (único, sem espaços)", type: string, required: true }
       - { name: ano, label: Ano, type: string, required: true }
       - { name: titulo, label: Título, type: string, required: true }
       - { name: texto, label: Texto, type: text, required: true }
