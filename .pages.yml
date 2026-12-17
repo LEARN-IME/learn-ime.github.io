@@ -105,7 +105,7 @@ content:
 
   # ---------------------------------------------------------------- projetos e pesquisa
   - name: projetos
-    label: Projetos da liga
+    label: Projetos do grupo
     type: collection
     path: src/content/projetos
     filename: "{primary}.md"
@@ -324,7 +324,7 @@ content:
     type: file
     path: src/data/site.json
     fields:
-      - { name: nome, label: Nome da liga, type: string }
+      - { name: nome, label: Nome do grupo, type: string }
       - { name: frase, label: Frase da página inicial, type: text }
       - { name: email, label: E-mail, type: string }
       - { name: instagram, label: Instagram (link), type: string }

@@ -67,7 +67,7 @@ a { color: inherit; }
 body { font: 300 17px/1.55 var(--f-texto); min-height: 100svh; display: flex; flex-direction: column; }
 body.escuro { background: var(--noite); color: var(--papel); --fg: var(--papel); --sub: #c9cdd9; --apagado: #8a91a6; --regua: var(--linha-n); --forte: #3a4360; --acento: var(--azul-claro); }
 body.claro  { background: var(--papel); color: var(--noite); --fg: var(--noite); --sub: var(--grafite); --apagado: #5d6273; --regua: var(--linha); --forte: var(--noite); --acento: var(--azul-texto); }
-/* Páginas da liga seguem o Manual de marca do LEARN; Gradiente e edições seguem o Style Guide da Gradiente.
+/* Páginas do grupo seguem o Manual de marca do LEARN; Gradiente e edições seguem o Style Guide da Gradiente.
    O tema troca só as variáveis: o layout é o mesmo. */
 body[data-marca="learn"] {
   --noite: var(--l-azul-escuro); --papel: var(--l-branco); --nevoa: var(--l-cinza); --grafite: #3b4a63;

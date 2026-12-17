@@ -14,12 +14,12 @@ const pesquisas = (await getCollection("pesquisas")).sort((a, b) => b.data.ano -
 <Base titulo="Projetos" pagina="projetos" tema="escuro">
   <div class="grade abertura">
     <h1 class="titulo-pag c1-4">Projetos</h1>
-    <p class="lede c4-6 recuo">O que a liga constrói junta, e a pesquisa que os membros fazem por conta própria.</p>
+    <p class="lede c4-6 recuo">O que o grupo constrói junto, e a pesquisa que os membros fazem por conta própria.</p>
   </div>
 
-  <section class="bloco" style="padding-top:0;border-top:0" aria-labelledby="t-liga">
+  <section class="bloco" style="padding-top:0;border-top:0" aria-labelledby="t-grupo">
     <div class="grade">
-      <h2 class="sec c1-4" id="t-liga" style="font-size:clamp(30px,3.6vw,52px);margin-bottom:28px">Da liga</h2>
+      <h2 class="sec c1-4" id="t-grupo" style="font-size:clamp(30px,3.6vw,52px);margin-bottom:28px">Do grupo</h2>
       <div class="mural c1-6">
         {projetos.map((p, i) => (
           <a class="proj" href={u(p.data.pagina || `/projetos/${p.id}`)}>

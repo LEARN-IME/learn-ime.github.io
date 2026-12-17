@@ -4,7 +4,7 @@ tipo: recorrente
 estado: em andamento
 area: "Newsletter"
 solido: tetraedro
-resumo: "A newsletter da liga, com quatro seções por edição."
+resumo: "A newsletter do grupo, com quatro seções por edição."
 ordem: 1
 pagina: /gradiente
 ---

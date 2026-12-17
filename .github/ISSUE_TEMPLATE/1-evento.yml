@@ -1,5 +1,5 @@
 name: Novo evento
-description: Sugira um evento organizado pelo LEARN ou de que a liga participa.
+description: Sugira um evento organizado pelo LEARN ou de que o grupo participa.
 title: "[Evento] "
 labels: [conteúdo, evento]
 body:

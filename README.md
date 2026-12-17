@@ -46,7 +46,7 @@ npm run build     # gera o site final em dist/
 | Eventos | `src/content/eventos/*.md` |
 | Encontros de estudo | `src/content/encontros/*.md` |
 | Hall da Fama | `src/content/conquistas/*.md` |
-| Projetos da liga (com texto da página) | `src/content/projetos/*.md` |
+| Projetos do grupo (com texto da página) | `src/content/projetos/*.md` |
 | Pesquisa dos membros | `src/content/pesquisas/*.md` |
 | Edições da Gradiente | `src/content/edicoes/*.md` + PDF em `public/gradiente/` |
 | Integrantes | `src/content/pessoas.yml` |
