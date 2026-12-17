@@ -11,7 +11,7 @@ Há três jeitos, do mais fácil ao mais técnico.
 ### 1. Pelo painel (diretoria)
 
 1. Entre em **https://app.pagescms.org** com sua conta do GitHub.
-2. Abra este repositório. Aparece um menu com Eventos, Encontros, Hall da Fama, Projetos, Pesquisa, Gradiente, Integrantes, História e Configurações.
+2. Abra este repositório. Aparece um menu com Eventos, Reuniões, Hall da Fama, Projetos, Pesquisa, Gradiente, Integrantes, História e Configurações.
 3. Edite ou crie o que precisar e clique em **Salvar**.
 4. Em cerca de um minuto o site está atualizado (acompanhe na aba **Actions** do repositório).
 
@@ -44,7 +44,7 @@ npm run build     # gera o site final em dist/
 | O quê | Arquivo |
 |---|---|
 | Eventos | `src/content/eventos/*.md` |
-| Encontros de estudo | `src/content/encontros/*.md` |
+| Reuniões | `src/content/encontros/*.md` |
 | Hall da Fama | `src/content/conquistas/*.md` |
 | Projetos do grupo (com texto da página) | `src/content/projetos/*.md` |
 | Pesquisa dos membros | `src/content/pesquisas/*.md` |

@@ -53,7 +53,7 @@ content:
             - { value: crash-course, label: Crash Course }
 
   - name: encontros
-    label: Encontros de estudo
+    label: Reuniões
     type: collection
     path: src/content/encontros
     filename: "{year}-{month}-{day}.md"
@@ -271,7 +271,7 @@ content:
         label: Reuniões
         type: object
         fields:
-          - { name: como, label: Como funcionam os encontros, type: text }
+          - { name: como, label: Como funcionam as reuniões, type: text }
           - name: trilha
             label: Trilha de estudo (cada item é uma camada)
             type: object
@@ -332,12 +332,12 @@ content:
       - { name: inscricao, label: Link do formulário de inscrição, type: string }
       - { name: membros, label: Número de membros (aparece em Sobre; 0 esconde), type: number }
       - name: encontros
-        label: Encontros semanais
+        label: Reuniões semanais
         type: object
         fields:
           - { name: quando, label: Quando, type: string, description: "Ex.: Toda sexta, às 14h" }
           - { name: onde, label: Onde, type: string }
-          - { name: desde, label: Primeiro semestre com encontros semanais, type: date, options: { format: yyyy-MM-dd }, description: "Usado para estimar quantos encontros já aconteceram (Sobre > Em números)." }
+          - { name: desde, label: Primeiro semestre com reuniões semanais, type: date, options: { format: yyyy-MM-dd }, description: "Usado para estimar quantas reuniões já aconteceram (Sobre > Em números)." }
       - name: locais
         label: Endereços (rodapé)
         type: object
