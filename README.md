@@ -56,7 +56,7 @@ npm run build     # gera o site final em dist/
 | Logos | `src/assets/marca/` |
 
 Eventos com data no futuro aparecem em "Próximos"; os que já passaram vão para "Já passaram" sozinhos
-(o site é regerado toda segunda-feira para isso).
+(o site é regerado todo dia de manhã para isso).
 
 Os sólidos disponíveis para projetos e pesquisas são: `cubo`, `octaedro`, `tetraedro`, `tesseract`, `prisma` e `estrela`.
 Na Gradiente cada seção tem o seu: Panorama (cubo), Horizonte (octaedro), Fronteira (tesseract), Perspectiva (octaedro estrelado).
