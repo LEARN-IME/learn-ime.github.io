@@ -1,0 +1,69 @@
+---
+import Base from "../layouts/Base.astro";
+import site from "../data/site.json";
+import textos from "../data/textos.json";
+const T = textos.participe as { intro: string; passos: { titulo: string; texto: string }[]; faq: { pergunta: string; resposta: string }[] };
+---
+<Base titulo="Participe" pagina="participe" tema="escuro">
+  <div class="grade abertura">
+    <h1 class="titulo-pag c1-4"><span>Parti</span><span>cipe</span></h1>
+    <div class="arte c4-6" data-solido="tesseract" data-cor="var(--azul-claro)" data-traco="1.6" aria-hidden="true"></div>
+    {T.intro && <p class="lede c1-4" style="margin-top:28px">{T.intro}</p>}
+  </div>
+
+  {(T.passos.length > 0 || site.inscricao) && (
+    <section class="bloco">
+      <div class="grade">
+        <h2 class="sec c1-6" style="margin-bottom:48px">Como entrar</h2>
+        {T.passos.length > 0 && <ol class="passos c1-6">{T.passos.map((p) => <li><h3>{p.titulo}</h3><p>{p.texto}</p></li>)}</ol>}
+        {site.inscricao && <div class="c1-6" style="margin-top:40px"><a class="acao cheia" href={site.inscricao}>Formulário de inscrição ↗</a></div>}
+      </div>
+    </section>
+  )}
+
+  {T.faq.length > 0 && (
+    <section class="bloco">
+      <div class="grade">
+        <h2 class="sec c1-4">Perguntas</h2>
+        <div class="faq c1-6" style="margin-top:40px">
+          {T.faq.map((f) => <details><summary>{f.pergunta}</summary><p>{f.resposta}</p></details>)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="bloco">
+    <div class="grade">
+      <h2 class="sec c1-6" style="margin-bottom:40px">Contato</h2>
+      <div class="contato c1-6">
+        <a href={site.instagram}><span class="mono apagado">instagram</span><b>@learnime ↗</b></a>
+        <a href={`mailto:${site.email}`}><span class="mono apagado">e-mail</span><b>{site.email}</b></a>
+        <a href={site.github}><span class="mono apagado">github</span><b>código do site ↗</b></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--forte); counter-reset: p; }
+  .passos li { padding: 20px 24px 0 0; counter-increment: p; }
+  .passos li::before { content: "0" counter(p); display: block; font: 700 clamp(44px, 5vw, 72px)/1 var(--f-display); color: transparent; -webkit-text-stroke: 1px var(--nevoa); margin-bottom: 14px; }
+  .passos h3 { margin: 0 0 8px; font: 600 24px/1.15 var(--f-display); }
+  .passos p { margin: 0; color: var(--sub); }
+
+  .faq { border-top: 1px solid var(--forte); }
+  .faq details { border-bottom: 1px solid var(--regua); }
+  .faq summary { list-style: none; cursor: pointer; padding: 22px 40px 22px 0; position: relative; font: 600 clamp(19px, 1.8vw, 24px)/1.2 var(--f-display); }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; position: absolute; right: 4px; top: 18px; font: 400 26px var(--f-mono); color: var(--azul-claro); transition: transform .25s cubic-bezier(.16,1,.3,1); }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq summary:hover { color: var(--azul-claro); }
+  .faq details p { margin: 0 0 22px; color: var(--sub); max-width: 62ch; }
+
+  .contato { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--forte); }
+  .contato a { padding: 22px 24px 22px 0; text-decoration: none; display: grid; gap: 6px; border-bottom: 1px solid var(--regua); }
+  .contato b { font: 700 clamp(24px, 2.6vw, 38px)/1 var(--f-display); }
+  .contato a:hover b { color: var(--azul-claro); }
+  .arte { width: min(100%, 460px); aspect-ratio: 1; justify-self: end; align-self: center; margin-block: -40px; }
+  @media (max-width: 860px) { .passos, .contato { grid-template-columns: 1fr; gap: 24px; } .arte { display: none; } }
+</style>

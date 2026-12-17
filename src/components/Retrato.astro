@@ -1,0 +1,16 @@
+---
+// Foto em duotone azul da marca; sem foto, uma pequena rede gerada (placeholder).
+import { u, rede } from "../lib/util";
+interface Props { foto?: string; semente?: number; alt?: string; rotulo?: string; class?: string }
+const { foto, semente = 1, alt = "", rotulo = "foto", class: cls = "" } = Astro.props;
+const { nos, arestas } = rede(semente);
+---
+{foto
+  ? <div class={`retrato ${cls}`}><img src={u(foto)} alt={alt} loading="lazy" /></div>
+  : <div class={`retrato vazio ${cls}`} aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
+        {arestas.map(([a, b]) => <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />)}
+        {nos.map(([x, y]) => <circle cx={x} cy={y} r="1.8" />)}
+      </svg>
+      {rotulo && <span class="mono">{rotulo}</span>}
+    </div>}

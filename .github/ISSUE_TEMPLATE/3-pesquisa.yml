@@ -1,0 +1,51 @@
+name: Nova pesquisa de membro
+description: Adicione seu trabalho (IC, TCC, mestrado, artigo...) à página de Projetos.
+title: "[Pesquisa] "
+labels: [conteúdo, pesquisa]
+body:
+  - type: input
+    id: titulo
+    attributes: { label: Título do trabalho }
+    validations: { required: true }
+  - type: input
+    id: autores
+    attributes: { label: Autores }
+    validations: { required: true }
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options: [Iniciação científica, TCC, Mestrado, Doutorado, Artigo, Outro]
+    validations: { required: true }
+  - type: input
+    id: orientacao
+    attributes: { label: Orientação }
+  - type: input
+    id: ano
+    attributes: { label: Ano }
+    validations: { required: true }
+  - type: input
+    id: link
+    attributes: { label: Link (artigo, repositório, pôster) }
+  - type: dropdown
+    id: solido
+    attributes:
+      label: Sólido do seu card
+      options: [cubo, octaedro, tetraedro, tesseract, prisma, estrela]
+    validations: { required: true }
+  - type: textarea
+    id: foto
+    attributes: { label: Sua foto, description: "Arraste uma foto para cá. Ela aparece recortada em círculo." }
+  - type: textarea
+    id: imagem
+    attributes: { label: Imagem do trabalho, description: "Arraste uma imagem que represente o trabalho (figura, gráfico, pôster)." }
+  - type: textarea
+    id: resumo
+    attributes: { label: Resumo }
+  - type: checkboxes
+    id: autorizacao
+    attributes:
+      label: Autorização
+      options:
+        - label: Os autores autorizaram a divulgação no site.
+          required: true

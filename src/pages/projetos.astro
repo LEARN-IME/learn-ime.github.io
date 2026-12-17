@@ -1,0 +1,79 @@
+---
+import Base from "../layouts/Base.astro";
+import Retrato from "../components/Retrato.astro";
+import Avatar from "../components/Avatar.astro";
+import { getCollection } from "astro:content";
+import { u, CORES_LEARN } from "../lib/util";
+import site from "../data/site.json";
+
+const projetos = (await getCollection("projetos")).sort((a, b) => a.data.ordem - b.data.ordem || (b.data.ano ?? 0) - (a.data.ano ?? 0));
+const pesquisas = (await getCollection("pesquisas")).sort((a, b) => b.data.ano - a.data.ano);
+---
+<Base titulo="Projetos" pagina="projetos" tema="escuro">
+  <div class="grade abertura">
+    <h1 class="titulo-pag c1-4"><span>Proje</span><span>tos</span></h1>
+    <p class="lede c4-6 recuo">O que a liga constrói junta, e a pesquisa que os membros fazem por conta própria.</p>
+  </div>
+
+  <section class="bloco" style="padding-top:0;border-top:0" aria-labelledby="t-liga">
+    <div class="grade">
+      <h2 class="sec c1-4" id="t-liga" style="font-size:clamp(30px,3.6vw,52px);margin-bottom:28px">Da liga</h2>
+      <div class="mural c1-6">
+        {projetos.map((p, i) => (
+          <a class="proj" href={u(p.data.pagina || `/projetos/${p.id}`)}>
+            <div class="topo-p mono"><span>{[p.data.ano, p.data.area].filter(Boolean).join(" · ")}</span><span class="tag" style={`--c:${p.data.estado === "concluído" ? "var(--nevoa)" : "var(--l-bebe)"}`}>{p.data.estado}</span></div>
+            <div data-solido={p.data.solido} data-cor={CORES_LEARN[i % CORES_LEARN.length]} aria-hidden="true"></div>
+            <div><h3>{p.data.nome}</h3>{p.data.resumo && <span class="sub">{p.data.resumo}</span>}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-pesq">
+    <div class="grade">
+      <h2 class="sec c1-4" id="t-pesq" style="font-size:clamp(30px,3.6vw,52px)">Pesquisa dos membros</h2>
+      <p class="c4-6 recuo sub" style="margin:0;align-self:end">Iniciação científica, TCC, mestrado e artigos de quem faz parte da liga. Cada trabalho é de seus autores, que escolhem a imagem e o sólido do card.</p>
+      {pesquisas.length === 0 && <p class="c1-6 sub" style="margin-top:32px">Ainda não há trabalhos aqui. Membros podem enviar o seu pelo <a class="seta-link" href={`${site.github}/issues/new?template=3-pesquisa.yml`}>formulário de pesquisa ↗</a>.</p>}
+      <div class="mural pesq c1-6" style="margin-top:40px" hidden={pesquisas.length === 0}>
+        {pesquisas.map((r, i) => (
+          <a class="proj" href={u(r.data.link || "/projetos")}>
+            <div class="topo-p mono"><span>{r.data.ano}</span><span class="tag" style="--c:var(--l-bebe)">{r.data.tipo}</span></div>
+            <div class="vitrine">
+              <Retrato foto={r.data.imagem} semente={i + 3} alt="" rotulo="" />
+              <div data-solido={r.data.solido} data-cor="var(--l-branco)" data-traco="1.5" aria-hidden="true"></div>
+            </div>
+            <div class="quem"><Avatar foto={r.data.foto} nome={r.data.autores} tamanho={56} /><span>{r.data.autores}</span></div>
+            <div><h3>{r.data.titulo}{r.data.link && " ↗"}</h3>{r.data.orientacao && <span class="sub mono" style="font-size:12.5px">orientação {r.data.orientacao}</span>}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+
+  .mural { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--forte); border-left: 1px solid var(--forte); }
+  .proj { position: relative; min-height: 380px; padding: 22px; border-right: 1px solid var(--forte); border-bottom: 1px solid var(--forte); display: grid; grid-template-rows: auto 1fr auto; text-decoration: none; overflow: hidden; transition: background .25s; background: var(--noite); }
+  .proj[hidden] { display: none; }
+  .proj:hover { background: #1a3765; }
+  .proj .topo-p { display: flex; justify-content: space-between; color: var(--apagado); }
+  .proj [data-solido] { width: 58%; aspect-ratio: 1; justify-self: center; align-self: center; transition: transform .5s cubic-bezier(.16,1,.3,1); }
+  .proj:hover [data-solido] { transform: scale(1.07); }
+  .proj h3 { margin: 0 0 6px; font: 700 clamp(24px, 2.2vw, 34px)/1.04 var(--f-display); }
+  .proj:hover h3 { color: var(--azul-claro); }
+  /* card de pesquisa: imagem escolhida + sólido escolhido + foto redonda de quem pesquisa */
+  .mural.pesq .proj { grid-template-rows: auto auto auto 1fr; gap: 0; min-height: 0; }
+  .pesq .vitrine { position: relative; margin-top: 16px; aspect-ratio: 4/3; overflow: hidden; }
+  .pesq .vitrine .retrato { position: absolute; inset: 0; aspect-ratio: auto; transition: transform .6s cubic-bezier(.16,1,.3,1); }
+  .pesq .proj:hover .vitrine .retrato { transform: scale(1.04); }
+  .pesq .vitrine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, transparent 45%, color-mix(in srgb, var(--noite) 80%, transparent)); pointer-events: none; }
+  .pesq .vitrine .retrato.vazio svg { opacity: .35; }
+  .pesq .vitrine [data-solido] { position: absolute; right: 6%; top: 8%; width: 40%; aspect-ratio: 1; z-index: 1; }
+  .pesq .quem { display: flex; align-items: center; gap: 12px; margin: -26px 0 14px 12px; position: relative; z-index: 2; }
+  .pesq .quem span:last-child { padding-top: 26px; }
+  .mural.pesq h3 { font-size: clamp(20px, 1.8vw, 26px); }
+  @media (max-width: 1100px) and (min-width: 861px) { .mural { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 860px) { .mural { grid-template-columns: 1fr; } .proj { min-height: 320px; } }
+</style>

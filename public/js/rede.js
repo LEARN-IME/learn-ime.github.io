@@ -1,0 +1,109 @@
+/* Rede neural da página inicial: navegação + pulsos + retropropagação no hover + probabilidades (softmax da proximidade do mouse). */
+(() => {
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const svg = document.getElementById("rede"), NS = "http://www.w3.org/2000/svg";
+  if (!svg) return;
+  // entradas L·E·A·R·N, camadas ocultas de tamanhos diferentes (data-ocultas) e saídas = páginas (data-saidas)
+  const ocultas = (svg.dataset.ocultas || "9,4").split(",").map(Number);
+  const camadas = [["L", "E", "A", "R", "N"], ...ocultas.map(n => Array(n).fill(0)), JSON.parse(svg.dataset.saidas)];
+  const U = camadas.length - 1; // índice da camada de saída
+  let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const el = (tag, at, pai = svg) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); pai.appendChild(e); return e; };
+  let arestas = [], nos = [], posSaida = null;
+  const montar = () => {
+    svg.innerHTML = ""; arestas = []; nos = []; s = 7;
+    const { width: W, height: H } = svg.getBoundingClientRect();
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const xs = camadas.map((_, i) => (.1 + .68 * i / U) * W);
+    // cada camada ocupa uma altura proporcional ao número de nós: camadas estreitas ficam compactas no centro
+    const maior = Math.max(...camadas.map(c => c.length));
+    posSaida = null;
+    const pos = camadas.map((c, i) => {
+      const alt = i === 0 || i === U ? .8 : .8 * Math.max(.35, (c.length - 1) / (maior - 1));
+      return c.map((_, j) => [xs[i], H * (.5 - alt / 2 + alt * (c.length > 1 ? j / (c.length - 1) : .5))]);
+    });
+    const g = el("g", {});
+    for (let i = 0; i < U; i++) pos[i].forEach((a, j) => pos[i + 1].forEach((b, k) => {
+      const w = rnd();
+      arestas.push({ i, j, k, a, b, ln: el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "aresta", "stroke-opacity": (.25 + .75 * w * w).toFixed(2) }, g) });
+    }));
+    posSaida = pos[U];
+    camadas.forEach((c, i) => c.forEach((r, j) => {
+      const [x, y] = pos[i][j];
+      if (i === 0) {
+        const gg = el("g", { class: "entrada", "aria-hidden": "true" });
+        el("text", { x: x - 22, y: y + 9, "text-anchor": "end" }, gg).textContent = r;
+        nos.push({ i, j, n: el("rect", { x: x - 6, y: y - 6, width: 12, height: 12, class: "no" }, gg) });
+      } else if (i === U) {
+        const a = el("a", { href: r[1], class: "saida" });
+        nos.push({ i, j, n: el("rect", { x: x - 7, y: y - 7, width: 14, height: 14, class: "no" }, a) });
+        el("text", { x: x + 24, y: y + 8 }, a).textContent = r[0];
+        el("text", { x: x + 24, y: y + 28, class: "peso", "aria-hidden": "true" }, a).textContent = "p = 0.00";
+        const on = (v) => () => retro(j, v);
+        a.addEventListener("mouseenter", on(true)); a.addEventListener("focus", on(true));
+        a.addEventListener("mouseleave", on(false)); a.addEventListener("blur", on(false));
+      } else nos.push({ i, j, n: el("rect", { x: x - 5, y: y - 5, width: 10, height: 10, class: "no", "aria-hidden": "true" }) });
+    }));
+  };
+  const retro = (k, on) => {
+    const alvo = new Set([`${U}:${k}`]);
+    for (let i = U - 1; i >= 0; i--) arestas.filter(e => e.i === i && alvo.has(`${i + 1}:${e.k}`)).forEach(e => { e.ln.classList.toggle("ativa", on); alvo.add(`${i}:${e.j}`); });
+    nos.forEach(o => o.n.classList.toggle("aceso", on && alvo.has(`${o.i}:${o.j}`)));
+  };
+  const pulsos = [];
+  const disparar = () => {
+    let ativos = new Set([`0:${(Math.random() * 5) | 0}`, `0:${(Math.random() * 5) | 0}`]);
+    for (let i = 0; i < U; i++) {
+      const prox = new Set();
+      arestas.filter(e => e.i === i && ativos.has(`${i}:${e.j}`) && Math.random() < .4).forEach(e => { pulsos.push({ e, t0: performance.now() + i * 700 }); prox.add(`${i + 1}:${e.k}`); });
+      ativos = prox;
+    }
+  };
+  const loop = (t) => {
+    for (let q = pulsos.length - 1; q >= 0; q--) {
+      const p = pulsos[q], f = (t - p.t0) / 700;
+      if (!p.c && f >= 0) p.c = el("rect", { width: 6, height: 6, class: "pulso", "aria-hidden": "true" });
+      if (p.c) { const k = Math.min(1, f); p.c.setAttribute("x", p.e.a[0] + (p.e.b[0] - p.e.a[0]) * k - 3); p.c.setAttribute("y", p.e.a[1] + (p.e.b[1] - p.e.a[1]) * k - 3); }
+      if (f >= 1) {
+        p.c && p.c.remove(); pulsos.splice(q, 1);
+      }
+    }
+    requestAnimationFrame(loop);
+  };
+  montar();
+
+  /* probabilidades das saídas: softmax da proximidade do mouse (somam 1).
+     Logit de cada saída = -distância/τ; sem mouse, os logits derivam devagar. Com foco no teclado, a saída focada domina. */
+  const N = camadas[U].length, TAU = 60;
+  let mouse = null, foco = -1, prob = Array(N).fill(1 / N);
+  svg.addEventListener("pointermove", (e) => { const r = svg.getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top]; });
+  svg.addEventListener("pointerleave", () => { mouse = null; });
+  svg.addEventListener("focusin", (e) => { foco = [...svg.querySelectorAll(".saida")].indexOf(e.target.closest(".saida")); });
+  svg.addEventListener("focusout", () => { foco = -1; });
+  const softmax = (z) => { const m = Math.max(...z), e = z.map(v => Math.exp(v - m)), t = e.reduce((a, b) => a + b, 0); return e.map(v => v / t); };
+  // arredonda para centésimos mantendo a soma exatamente 1,00 (maiores restos)
+  const centesimos = (p) => {
+    const base = p.map(v => Math.floor(v * 100)), falta = 100 - base.reduce((a, b) => a + b, 0);
+    p.map((v, i) => [v * 100 - base[i], i]).sort((a, b) => b[0] - a[0]).slice(0, falta).forEach(([, i]) => base[i]++);
+    return base;
+  };
+  const probs = (t) => {
+    if (posSaida) {
+      const z = posSaida.map(([x, y], k) =>
+        foco >= 0 ? (k === foco ? 6 : 0)
+        : mouse ? -Math.hypot(mouse[0] - x, mouse[1] - y) / TAU
+        : reduz ? 0 : 0.6 * Math.sin(t * 0.0006 + k * 1.7));
+      const alvo = softmax(z);
+      prob = prob.map((v, k) => v + (alvo[k] - v) * (reduz ? 1 : 0.12)); // média de duas distribuições: continua somando 1
+      const c = centesimos(prob), top = c.indexOf(Math.max(...c));
+      svg.querySelectorAll(".saida").forEach((a, k) => {
+        a.querySelector(".peso").textContent = "p = " + (c[k] / 100).toFixed(2);
+        a.classList.toggle("topo", k === top);
+      });
+    }
+    requestAnimationFrame(probs);
+  };
+  requestAnimationFrame(probs);
+  let montarT; addEventListener("resize", () => { clearTimeout(montarT); montarT = setTimeout(montar, 150); });
+  if (!reduz) { disparar(); setInterval(disparar, 1400); requestAnimationFrame(loop); }
+})();

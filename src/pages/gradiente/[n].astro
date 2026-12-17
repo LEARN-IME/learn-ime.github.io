@@ -1,0 +1,85 @@
+---
+import Base from "../../layouts/Base.astro";
+import Capa from "../../components/Capa.astro";
+import { getCollection, render } from "astro:content";
+import linha from "../../assets/marca/gradiente-linha.svg?raw";
+import { u, n2, mes, SECOES } from "../../lib/util";
+
+export async function getStaticPaths() {
+  const eds = (await getCollection("edicoes")).sort((a, b) => b.data.numero - a.data.numero);
+  return eds.map((e, i) => ({ params: { n: n2(e.data.numero) }, props: { e, ant: eds[i + 1], prox: eds[i - 1] } }));
+}
+const { e, ant, prox } = Astro.props;
+const { Content } = await render(e);
+const d = e.data, num = n2(d.numero), pdf = u(d.pdf);
+const logo = linha.replace('role="img" aria-label="Gradiente"', 'aria-hidden="true" focusable="false"');
+---
+<Base titulo={`Gradiente nº ${num}`} pagina="gradiente" tema="escuro" marca="gradiente" descricao={d.chamada}>
+  <div class="topo-ed">
+    <div class="capa-col"><Capa {...d} /></div>
+    <div class="info">
+      <a class="mono seta-link" href={u("/gradiente")}>← todas as edições</a>
+      <div style="width:200px;margin-top:28px;color:var(--papel)" set:html={logo} />
+      <h1>{d.chamada}</h1>
+      <p class="mono apagado" style="margin:0 0 18px">Gradiente · nº {num} · {mes(d.data)} {d.data.getUTCFullYear()}</p>
+      <div class="sub editorial"><Content /></div>
+      <div class="botoes">
+        <a class="acao cheia" href={pdf} download>Baixar PDF ↓</a>
+        <a class="acao" href="#ler">Ler aqui</a>
+      </div>
+    </div>
+  </div>
+  {SECOES.map((s) => { const m = d.secoes[s.id]; return (
+    <section class="secao" style={`--c:${s.cor}`} aria-labelledby={`sec-${s.id}`}>
+      <div class="grade">
+        <div class="nome"><span class="rot mono">{s.nome.toLowerCase()}</span><h2 id={`sec-${s.id}`}><span>{s.partes[0]}</span><span>{s.partes[1]}</span></h2></div>
+        <div class="solido" data-solido={s.solido} data-cor={s.cor} data-traco="1.6" aria-hidden="true"></div>
+        <div class="materia">
+          <h3>{m.titulo}</h3><p>{m.resumo}</p>
+          <a class="seta-link mono" href={`${pdf}#page=${m.pagina}`} target="_blank" rel="noopener">abrir na página {m.pagina} ↗</a>
+        </div>
+      </div>
+    </section>
+  ); })}
+  <div class="leitor" id="ler">
+    <h2 class="sec" style="font-size:clamp(30px,3.6vw,52px)">Ler a edição</h2>
+    <iframe src={pdf} title={`PDF da Gradiente nº ${num}`} loading="lazy"></iframe>
+  </div>
+  <nav class="navp mono" aria-label="Outras edições">
+    {ant ? <a class="seta-link" href={u(`/gradiente/${n2(ant.data.numero)}`)}>← nº {n2(ant.data.numero)}</a> : <span />}
+    {prox ? <a class="seta-link" href={u(`/gradiente/${n2(prox.data.numero)}`)}>nº {n2(prox.data.numero)} →</a> : <span />}
+  </nav>
+</Base>
+
+<style is:global>
+  .topo-ed { display: grid; grid-template-columns: repeat(5, 1fr); padding: 40px var(--margem) clamp(56px, 8vw, 100px); position: relative; z-index: 1; }
+  .topo-ed .capa-col { grid-column: 1 / 3; padding-right: 14px; max-width: 420px; }
+  .topo-ed .info { grid-column: 3 / 6; padding-left: 14px; align-self: center; }
+  .topo-ed h1 { margin: 12px 0 24px; font: 700 clamp(36px, 5vw, 76px)/.96 var(--f-display); }
+  .botoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+
+  /* as 4 seções: cada uma é uma faixa com seu sólido e sua cor */
+  .secao { border-top: 1px solid var(--regua); position: relative; z-index: 1; }
+  .secao .grade { padding-block: clamp(48px, 7vw, 90px); align-items: center; }
+  .secao .nome { grid-column: 1 / 3; }
+  .secao .nome h2 { margin: 0; font: 700 clamp(40px, 5.6vw, 88px)/.86 var(--f-display); letter-spacing: -.01em; }
+  .secao .nome h2 span { display: block; }
+  .secao .nome h2 span + span { padding-left: .55em; }
+  .secao .nome .rot { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .secao .nome .rot::before { content: ""; width: 10px; height: 10px; background: var(--c); }
+  .secao .solido { grid-column: 3 / 4; width: 100%; aspect-ratio: 1; }
+  .secao .materia { grid-column: 4 / 6; padding-left: 14px; }
+  .secao .materia h3 { margin: 0 0 10px; font: 600 clamp(22px, 2vw, 30px)/1.12 var(--f-display); }
+  .secao .materia p { margin: 0 0 18px; color: var(--sub); }
+  .secao:hover .nome h2 { color: var(--c); }
+
+  .leitor { border-top: 1px solid var(--regua); padding: clamp(48px, 7vw, 90px) var(--margem); position: relative; z-index: 1; }
+  .leitor iframe { width: 100%; height: min(86vh, 1100px); border: 1px solid var(--forte); background: #e9eaee; margin-top: 24px; }
+  .navp { display: flex; justify-content: space-between; border-top: 1px solid var(--forte); padding-top: 18px; margin: 0 var(--margem) 72px; position: relative; z-index: 1; }
+  @media (max-width: 860px) {
+    .topo-ed { grid-template-columns: 1fr; } .topo-ed .capa-col, .topo-ed .info { grid-column: 1; padding: 0; } .topo-ed .info { margin-top: 28px; }
+    .secao .nome, .secao .solido, .secao .materia { grid-column: 1 / -1; padding: 0; } .secao .solido { width: 50%; }
+  }
+
+  .editorial { max-width: 52ch; } .editorial p { margin: 0 0 .8em; }
+</style>

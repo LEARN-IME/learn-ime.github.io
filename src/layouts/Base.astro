@@ -1,0 +1,72 @@
+---
+// Moldura comum: cabeçalho, colunas da grade, rodapé e scripts.
+import "../styles/global.css";
+import logo from "../assets/marca/learn.svg?raw";
+import site from "../data/site.json";
+import { u } from "../lib/util";
+
+interface Props {
+  titulo: string;
+  pagina?: string;                 // marca o item ativo do menu
+  tema?: "escuro" | "claro";
+  marca?: "learn" | "gradiente";   // páginas da Gradiente seguem o Style Guide da newsletter
+  descricao?: string;
+}
+const { titulo, pagina = "", tema = "escuro", marca = "learn", descricao = site.nome } = Astro.props;
+const menu = [
+  ["sobre", "Sobre", "/sobre"],
+  ["estudos", "Estudos", "/estudos"],
+  ["eventos", "Eventos", "/eventos"],
+  ["projetos", "Projetos", "/projetos"],
+  ["conquistas", "Conquistas", "/conquistas"],
+  ["gradiente", "Gradiente", "/gradiente"],
+  ["participe", "Participe", "/participe"],
+];
+const tituloCompleto = pagina === "inicio" ? titulo : `${titulo} · LEARN`;
+---
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{tituloCompleto}</title>
+  <meta name="description" content={descricao}>
+  <meta property="og:title" content={tituloCompleto}>
+  <meta property="og:description" content={descricao}>
+  <link rel="icon" href={u("/favicon.svg")} type="image/svg+xml">
+  <slot name="head" />
+</head>
+<body class={tema} data-pagina={pagina} data-marca={marca}>
+  <div class="colunas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <header class="cab">
+    <div class="grade">
+      <a class="marca" href={u("/")} aria-label="LEARN, início" set:html={logo} />
+      <button class="menu-bt mono" aria-expanded="false" aria-controls="nav-principal">menu</button>
+      <nav id="nav-principal" class="mono" aria-label="Principal">
+        {menu.map(([id, nome, href]) => <a href={u(href)} aria-current={id === pagina ? "page" : undefined}>{nome}</a>)}
+      </nav>
+    </div>
+  </header>
+
+  <main><slot /></main>
+
+  <footer class="rod">
+    <div class="grade">
+      <p class="g c1-3">{site.nome}</p>
+      <ul class="mono">
+        <li><a href={site.instagram}>Instagram ↗</a></li>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><a href={site.github}>GitHub ↗</a></li>
+      </ul>
+      <ul class="mono">{site.endereco.map((l) => <li>{l}</li>)}</ul>
+      <div class="base mono c1-6"><span>LEARN © {new Date().getFullYear()}</span><a href={site.github}>editar este site ↗</a></div>
+    </div>
+  </footer>
+
+  <script>
+    const cab = document.querySelector(".cab")!, bt = cab.querySelector(".menu-bt")!;
+    bt.addEventListener("click", () => bt.setAttribute("aria-expanded", String(cab.classList.toggle("aberto"))));
+  </script>
+  <script is:inline src={u("/js/solidos.js")} defer></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+name: Novo evento
+description: Sugira um evento organizado pelo LEARN ou de que a liga participa.
+title: "[Evento] "
+labels: [conteúdo, evento]
+body:
+  - type: markdown
+    attributes:
+      value: "Preencha os campos abaixo. Quando alguém da diretoria aplicar a etiqueta **aprovado**, o site cria um pull request com o evento pronto."
+  - type: input
+    id: nome
+    attributes: { label: Nome do evento }
+    validations: { required: true }
+  - type: input
+    id: data
+    attributes: { label: Data, description: "Formato AAAA-MM-DD, ex.: 2027-03-12" }
+    validations: { required: true }
+  - type: input
+    id: local
+    attributes: { label: Local }
+    validations: { required: true }
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options: [organizado, participação]
+    validations: { required: true }
+  - type: input
+    id: resumo
+    attributes: { label: Resumo (uma linha) }
+    validations: { required: true }
+  - type: input
+    id: link
+    attributes: { label: Link (inscrição, página do evento ou fotos) }

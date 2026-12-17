@@ -1,0 +1,201 @@
+/* Tokens extraídos do Style Guide (cores amostradas direto do PDF) */
+@import url("https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Readex+Pro:wght@300;400;500&family=Michroma&display=swap");
+
+:root {
+  /* primária */
+  --azul: #1978ff;
+  /* neutras */
+  --papel: #fffefa;
+  --nevoa: #babfce;
+  --grafite: #35363b;
+  --noite: #13192b;
+  /* secundárias */
+  --vermelho: #ff3543;
+  --verde: #01dc89;
+  --violeta: #613fff;
+  --lima: #ced900;
+  /* grade do guia */
+  --linha: #cccdd2;
+
+  /* tipografia
+     - display: Bai Jamjuree Bold
+     - texto: Readex Pro
+     - wordmark: Vipnagorgialla (não está no Google Fonts → Michroma como substituta provisória)
+     - técnico/ASCII: IBM Plex Mono */
+  --f-display: "Bai Jamjuree", system-ui, sans-serif;
+  --f-texto: "Readex Pro", system-ui, sans-serif;
+  --f-marca: "Vipnagorgialla", "Michroma", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* constantes da Gradiente (as capas e as cores das seções usam estas, em qualquer página) */
+  --g-azul: #1978ff; --g-papel: #fffefa; --g-noite: #13192b;
+
+  /* Manual de marca do LEARN (nov/2025) */
+  --l-azul-escuro: #142d54;
+  --l-quase-preto: #060707;
+  --l-branco: #fffefb;
+  --l-bebe: #a6d9fe;
+  --l-aco: #208ad9;
+  --l-cinza: #b7bfd0;
+
+  --cols: 5;
+  --margem: clamp(16px, 4vw, 56px);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Estilos compartilhados por todas as páginas do protótipo.
+   Duas superfícies, como no projeto gráfico: .escuro (noite) e .claro (papel). */
+
+:root {
+  --azul-texto: #0b5fd9;   /* azul p/ texto pequeno sobre papel (AA) */
+  --azul-claro: #5c9dff;   /* azul p/ texto pequeno sobre noite (AA) */
+  --linha-n: #232b42;
+}
+
+body { font: 300 17px/1.55 var(--f-texto); min-height: 100svh; display: flex; flex-direction: column; }
+body.escuro { background: var(--noite); color: var(--papel); --fg: var(--papel); --sub: #c9cdd9; --apagado: #8a91a6; --regua: var(--linha-n); --forte: #3a4360; --acento: var(--azul-claro); }
+body.claro  { background: var(--papel); color: var(--noite); --fg: var(--noite); --sub: var(--grafite); --apagado: #5d6273; --regua: var(--linha); --forte: var(--noite); --acento: var(--azul-texto); }
+/* Páginas da liga seguem o Manual de marca do LEARN; Gradiente e edições seguem o Style Guide da Gradiente.
+   O tema troca só as variáveis: o layout é o mesmo. */
+body[data-marca="learn"] {
+  --noite: var(--l-azul-escuro); --papel: var(--l-branco); --nevoa: var(--l-cinza); --grafite: #3b4a63;
+  --azul: var(--l-aco); --azul-claro: var(--l-bebe); --azul-texto: #1a6aae; --linha: #d6dbe5; --linha-n: #24416f;
+  --f-display: "Readex Pro", system-ui, sans-serif;
+}
+body[data-marca="learn"].escuro { --sub: #d3dcec; --apagado: #a1b0c9; --forte: #3a5a8c; }
+body[data-marca="learn"].claro { --apagado: #56617a; }
+body[data-marca="learn"] .titulo-pag, body[data-marca="learn"] h2.sec { letter-spacing: -.03em; font-weight: 600; }
+main { flex: 1; position: relative; }
+a { color: inherit; }
+.mono { font: 400 12.5px/1.5 var(--f-mono); letter-spacing: .03em; }
+.sub { color: var(--sub); }
+.apagado { color: var(--apagado); }
+
+/* colunas do guia, desenhadas como estrutura (não como textura) */
+.colunas { position: fixed; inset: 0 var(--margem); display: grid; grid-template-columns: repeat(5, 1fr); pointer-events: none; z-index: 0; }
+.colunas i { border-left: 1px solid var(--regua); }
+.colunas i:last-child { border-right: 1px solid var(--regua); }
+.grade { display: grid; grid-template-columns: repeat(5, 1fr); padding-inline: var(--margem); position: relative; z-index: 1; }
+.c1 { grid-column: 1 / 2; } .c2-6 { grid-column: 2 / 6; } .c1-4 { grid-column: 1 / 4; } .c4-6 { grid-column: 4 / 6; } .c1-6 { grid-column: 1 / 6; }
+.c3-6 { grid-column: 3 / 6; } .c1-3 { grid-column: 1 / 3; }
+.recuo { padding-left: 14px; }
+
+/* ---------- cabeçalho ---------- */
+.cab { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--regua); }
+body.escuro .cab { background: color-mix(in srgb, var(--noite) 90%, transparent); backdrop-filter: blur(8px); }
+body.claro .cab { background: color-mix(in srgb, var(--papel) 92%, transparent); backdrop-filter: blur(8px); }
+.cab .grade { height: 68px; align-items: center; }
+.marca { font: 400 19px/1 var(--f-marca); letter-spacing: .1em; text-decoration: none; justify-self: start; }
+.cab nav { grid-column: 2 / 6; display: flex; justify-content: space-between; padding-left: 14px; }
+.cab nav a { text-decoration: none; padding: 10px 0; position: relative; }
+.cab nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .25s cubic-bezier(.16,1,.3,1); }
+.cab nav a:hover::after { transform: scaleX(1); }
+.cab nav a[aria-current="page"] { color: var(--acento); }
+.cab nav a[aria-current="page"]::after { transform: scaleX(1); }
+.menu-bt { display: none; font: inherit; background: none; border: 1px solid var(--forte); color: inherit; padding: 8px 12px; justify-self: end; grid-column: 2 / 3; cursor: pointer; min-height: 40px; }
+
+/* ---------- títulos de página ---------- */
+.abertura { padding-block: clamp(56px, 9vw, 120px) clamp(40px, 5vw, 72px); }
+.titulo-pag { margin: 0; font: 700 clamp(52px, 9vw, 150px)/.88 var(--f-display); letter-spacing: -.02em; }
+.titulo-pag span { display: block; }
+.titulo-pag span + span { padding-left: .6em; }
+.lede { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; max-width: 38ch; margin: 0; color: var(--sub); align-self: end; }
+
+section.bloco { border-top: 1px solid var(--regua); padding-block: clamp(64px, 9vw, 130px); position: relative; z-index: 1; }
+h2.sec { margin: 0; font: 700 clamp(38px, 5.5vw, 84px)/.92 var(--f-display); letter-spacing: -.015em; }
+h3 { font-family: var(--f-display); }
+
+/* botões e links de ação */
+.acao { display: inline-flex; align-items: center; gap: 10px; padding: 13px 18px; border: 1px solid var(--forte); text-decoration: none; font: 400 13px/1 var(--f-mono); letter-spacing: .03em; transition: background .2s, color .2s, border-color .2s; min-height: 44px; }
+.acao:hover { border-color: var(--azul); }
+.acao.cheia { background: var(--fg); color: var(--noite); border-color: var(--fg); }
+body.claro .acao.cheia { color: var(--papel); }
+.acao.cheia:hover { background: var(--azul-claro); border-color: var(--azul-claro); color: var(--noite); }
+body.claro .acao.cheia:hover { background: var(--azul-texto, var(--azul)); color: var(--papel); }
+.seta-link { text-decoration: none; color: var(--acento); }
+.seta-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* marcador de cor das 4 seções da Gradiente */
+.secs { display: inline-flex; gap: 4px; }
+.secs i { width: 8px; height: 8px; display: block; }
+.s-panorama { --c: var(--vermelho); } .s-horizonte { --c: var(--verde); } .s-fronteira { --c: var(--violeta); } .s-perspectiva { --c: var(--lima); }
+.secs i { background: var(--c); }
+
+/* ---------- capa de edição (derivada das capas "Título" do projeto gráfico) ---------- */
+.capa { --f-display: "Bai Jamjuree", system-ui, sans-serif; aspect-ratio: 2/3; position: relative; overflow: hidden; container-type: inline-size; background: var(--capa-bg); color: var(--capa-fg); }
+.capa.noite { --capa-bg: var(--g-noite); --capa-fg: var(--g-papel); --capa-ascii: var(--g-azul); --capa-grade: #2a3249; }
+.capa.papel { --capa-bg: var(--g-papel); --capa-fg: var(--g-noite); --capa-ascii: var(--g-azul); --capa-grade: #d9dade; }
+.capa.azul  { --capa-bg: var(--g-azul); --capa-fg: var(--g-papel); --capa-ascii: var(--g-noite); --capa-grade: #4a92ff; }
+.capa::before { content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, transparent calc(14% - 1px), var(--capa-grade) 14%, transparent calc(14% + 1px), transparent calc(38% - 1px), var(--capa-grade) 38%, transparent calc(38% + 1px), transparent calc(62% - 1px), var(--capa-grade) 62%, transparent calc(62% + 1px), transparent calc(86% - 1px), var(--capa-grade) 86%, transparent calc(86% + 1px)),
+    linear-gradient(transparent calc(10% - 1px), var(--capa-grade) 10%, transparent calc(10% + 1px), transparent calc(26% - 1px), var(--capa-grade) 26%, transparent calc(26% + 1px), transparent calc(58% - 1px), var(--capa-grade) 58%, transparent calc(58% + 1px), transparent calc(74% - 1px), var(--capa-grade) 74%, transparent calc(74% + 1px), transparent calc(90% - 1px), var(--capa-grade) 90%, transparent calc(90% + 1px)); }
+.capa .vert { position: absolute; left: 3%; top: 8%; writing-mode: vertical-rl; transform: rotate(180deg); font: 700 34cqw/.84 var(--f-display); margin: 0; max-height: 64%; overflow: hidden; letter-spacing: -.01em; white-space: nowrap; }
+.capa .chamada { position: absolute; left: 36%; top: 11%; right: 8%; font: 600 5.6cqw/1.1 var(--f-display); }
+.capa .num { position: absolute; right: 8%; top: 4%; font: 400 3.8cqw/1 var(--f-mono); }
+.capa [data-ascii] { position: absolute; left: 36%; top: 34%; color: var(--capa-ascii); transform: rotate(-14deg); }
+.capa [data-ascii] pre { margin: 0; font: 700 2.9cqw/1.02 var(--f-mono); }
+.capa .logo { position: absolute; left: 7%; bottom: 6%; width: 34%; }
+.capa .logo svg { display: block; width: 100%; height: auto; }
+.marca svg { display: block; height: 34px; width: auto; }
+
+/* ---------- retrato de membro ---------- */
+.retrato { position: relative; aspect-ratio: 4/5; overflow: hidden; background: var(--l-azul-escuro); }
+.retrato img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); mix-blend-mode: luminosity; }
+.retrato::after { content: ""; position: absolute; inset: 0; background: var(--l-aco); mix-blend-mode: multiply; opacity: .35; pointer-events: none; }
+.retrato.vazio { background: #1b3a68; }
+.retrato.vazio::after { display: none; }
+.retrato.vazio svg { width: 100%; height: 100%; }
+.retrato.vazio line { stroke: var(--l-bebe); stroke-width: .5; opacity: .45; }
+.retrato.vazio circle { fill: var(--l-bebe); }
+.retrato.vazio span { position: absolute; left: 10px; bottom: 8px; color: var(--l-bebe); opacity: .8; }
+
+/* ---------- rodapé ---------- */
+.rod { border-top: 1px solid var(--regua); padding-block: 48px 28px; position: relative; z-index: 1; }
+.rod .g { margin: 0; font: 700 clamp(26px, 3vw, 42px)/1.02 var(--f-display); }
+.rod ul { list-style: none; margin: 0; padding: 0 0 0 14px; display: grid; gap: 6px; align-content: start; }
+.rod .base { display: flex; justify-content: space-between; margin-top: 48px; color: var(--apagado); }
+
+:focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
+
+@media (max-width: 860px) {
+  .grade, .colunas { grid-template-columns: 1fr 1fr; }
+  .c1, .c2-6, .c1-4, .c4-6, .c1-6, .c3-6, .c1-3 { grid-column: 1 / -1; }
+  .recuo { padding-left: 0; }
+  .menu-bt { display: block; }
+  .cab nav { display: none; grid-column: 1 / -1; flex-direction: column; padding: 8px 0 16px; }
+  .cab.aberto .grade { height: auto; padding-block: 10px; }
+  .cab.aberto nav { display: flex; }
+  .rod ul { padding-left: 0; }
+}
+
+/* ---------- avatar redondo ---------- */
+.avatar { width: var(--t); height: var(--t); border-radius: 50%; overflow: hidden; display: inline-grid; place-items: center; flex: none;
+  background: var(--l-bebe); color: var(--l-azul-escuro); font: 600 calc(var(--t) * .36)/1 var(--f-display); box-shadow: 0 0 0 3px var(--noite); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- utilidades ---------- */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 28px; }
+.filtros button { font: inherit; background: none; border: 1px solid var(--forte); color: inherit; padding: 8px 14px; cursor: pointer; min-height: 40px; }
+body.escuro .filtros button[aria-pressed="true"] { background: var(--papel); color: var(--noite); border-color: var(--papel); }
+body.claro .filtros button { border-color: var(--noite); }
+body.claro .filtros button[aria-pressed="true"] { background: var(--noite); color: var(--papel); }
+.filtros button:hover { border-color: var(--azul); }
+.tag { display: inline-flex; align-items: center; gap: 8px; }
+.tag::before { content: ""; width: 8px; height: 8px; background: var(--c, currentColor); }
+[hidden] { display: none !important; }
+.rod .base a { text-decoration: none; }
+.rod .base a:hover { color: var(--acento); }

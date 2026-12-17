@@ -1,0 +1,102 @@
+---
+import Base from "../layouts/Base.astro";
+import { getCollection } from "astro:content";
+import { u, dia, mes } from "../lib/util";
+
+const hoje = new Date();
+const todos = await getCollection("eventos");
+const proximos = todos.filter((e) => e.data.data >= hoje).sort((a, b) => +a.data.data - +b.data.data);
+const passados = todos.filter((e) => e.data.data < hoje).sort((a, b) => +b.data.data - +a.data.data);
+const anos = [...new Set(passados.map((e) => e.data.data.getUTCFullYear()))];
+---
+<Base titulo="Eventos" pagina="eventos" tema="escuro">
+  <div class="grade abertura">
+    <h1 class="titulo-pag c1-4"><span>Even</span><span>tos</span></h1>
+    <div class="c4-6 recuo" style="align-self:end">
+      <p class="lede">Os eventos que o LEARN organiza e os de fora em que a liga marca presença. Os encontros de estudo ficam em <a class="seta-link" href={u("/estudos#agenda")}>Estudos</a>.</p>
+      <div class="filtros mono" role="group" aria-label="Filtrar eventos">
+        <button aria-pressed="true" data-f="todos">todos</button>
+        <button aria-pressed="false" data-f="organizado">organizados pelo LEARN</button>
+        <button aria-pressed="false" data-f="participação">participações</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="bloco" style="padding-top:0;border-top:0" aria-labelledby="t-prox">
+    <div class="grade">
+      <h2 class="sec c1-4" id="t-prox" style="font-size:clamp(30px,3.6vw,52px);margin-bottom:28px">Próximos</h2>
+      {proximos.length
+        ? <div class="proximos c1-6">
+            {proximos.map((e) => (
+              <a class="ev" href={u(e.data.link || "/eventos")} data-tipo={e.data.tipo}>
+                <div class="data"><b>{dia(e.data.data)}</b><span class="mono">{mes(e.data.data)} {e.data.data.getUTCFullYear()}</span></div>
+                <div>
+                  <span class={`tag mono ${e.data.tipo === "organizado" ? "org" : "part"}`}>{e.data.tipo === "organizado" ? "organizado pelo LEARN" : "participação"}</span>
+                  <h3>{e.data.nome}</h3><p>{e.data.resumo}</p><span class="mono sub">{e.data.local}{e.data.link && " · saiba mais ↗"}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        : <p class="c1-6 sub">Nenhum evento marcado agora. Acompanhe o <a class="seta-link" href="https://www.instagram.com/learnime/">Instagram</a>.</p>}
+    </div>
+  </section>
+
+  {passados.length > 0 && <section class="bloco" aria-labelledby="t-pass">
+    <div class="grade">
+      <h2 class="sec c1-4" id="t-pass" style="font-size:clamp(30px,3.6vw,52px);margin-bottom:40px">Já passaram</h2>
+      <div class="anos c1-6">
+        {anos.map((a) => (
+          <div class="ano-g"><span>{a}</span><ul>
+            {passados.filter((e) => e.data.data.getUTCFullYear() === a).map((e) => (
+              <li class="passado" data-tipo={e.data.tipo}><a href={u(e.data.link || "/eventos")}>
+                <span class="mono apagado">{dia(e.data.data)} {mes(e.data.data)}</span>
+                <span><b>{e.data.nome}</b><span class="sub">{e.data.resumo} · {e.data.local}</span></span>
+                <span class={`tag mono ${e.data.tipo === "organizado" ? "org" : "part"}`}>{e.data.tipo === "organizado" ? "organizado pelo LEARN" : "participação"}</span>
+              </a></li>
+            ))}
+          </ul></div>
+        ))}
+      </div>
+    </div>
+  </section>}
+
+  <script>
+    const bts = document.querySelectorAll<HTMLButtonElement>(".filtros button");
+    bts.forEach((b) => b.addEventListener("click", () => {
+      bts.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      document.querySelectorAll<HTMLElement>("[data-tipo]").forEach((c) => (c.hidden = b.dataset.f !== "todos" && c.dataset.tipo !== b.dataset.f));
+      document.querySelectorAll<HTMLElement>(".ano-g").forEach((g) => (g.hidden = !g.querySelector(".passado:not([hidden])")));
+    }));
+  </script>
+</Base>
+
+<style is:global>
+
+  /* próximos: cartões grandes com a data em destaque */
+  .proximos { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--forte); border-left: 1px solid var(--forte); }
+  .ev { display: grid; grid-template-columns: auto 1fr; gap: 0 28px; padding: 28px; border-right: 1px solid var(--forte); border-bottom: 1px solid var(--forte); text-decoration: none; background: var(--noite); transition: background .25s; }
+  .ev:hover { background: #1a3765; }
+  .ev[hidden], .passado[hidden], .ano-g[hidden] { display: none; }
+  .data { display: grid; justify-items: start; align-content: start; }
+  .data b { font: 600 clamp(64px, 7vw, 112px)/.85 var(--f-display); letter-spacing: -.04em; color: var(--azul-claro); }
+  .data span { margin-top: 16px; color: var(--sub); }
+  .ev h3 { margin: 14px 0 8px; font: 600 clamp(24px, 2.4vw, 36px)/1.05 var(--f-display); }
+  .ev:hover h3 { color: var(--azul-claro); }
+  .ev p { margin: 0 0 18px; color: var(--sub); }
+  .tag { color: var(--sub); }
+  .org { --c: var(--l-bebe); } .part { --c: var(--l-cinza); }
+
+  /* passados: por ano, como a linha do tempo do Sobre */
+  .anos { display: grid; gap: 0; border-top: 1px solid var(--forte); }
+  .ano-g { display: grid; grid-template-columns: 1fr 4fr; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--regua); }
+  .ano-g > span { font: 600 clamp(40px, 5vw, 76px)/1 var(--f-display); color: transparent; -webkit-text-stroke: 1px var(--nevoa); }
+  .ano-g ul { list-style: none; margin: 0; padding: 0; display: grid; }
+  .passado a { display: grid; grid-template-columns: 110px 1fr auto; gap: 20px; padding: 14px 0; border-top: 1px solid var(--regua); text-decoration: none; align-items: baseline; }
+  .passado:first-child a { border-top: 0; padding-top: 4px; }
+  .passado b { font: 600 clamp(19px, 1.8vw, 24px)/1.15 var(--f-display); display: block; }
+  .passado a:hover b { color: var(--azul-claro); }
+  @media (max-width: 860px) {
+    .proximos { grid-template-columns: 1fr; } .ev { grid-template-columns: 1fr; }
+    .ano-g { grid-template-columns: 1fr; } .passado a { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>

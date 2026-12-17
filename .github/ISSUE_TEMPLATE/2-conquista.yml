@@ -1,0 +1,39 @@
+name: Nova conquista (Hall da Fama)
+description: Conte uma conquista sua ou de outro membro (com a autorização da pessoa).
+title: "[Conquista] "
+labels: [conteúdo, conquista]
+body:
+  - type: input
+    id: titulo
+    attributes: { label: Conquista, description: "Ex.: 1º lugar no Hackathon X" }
+    validations: { required: true }
+  - type: input
+    id: quem
+    attributes: { label: Quem }
+    validations: { required: true }
+  - type: input
+    id: ano
+    attributes: { label: Ano }
+    validations: { required: true }
+  - type: dropdown
+    id: categoria
+    attributes:
+      label: Categoria
+      options: [Competição, Publicação, Bolsa, Prêmio, Carreira]
+    validations: { required: true }
+  - type: input
+    id: detalhe
+    attributes: { label: Detalhe (uma linha) }
+  - type: input
+    id: link
+    attributes: { label: Link }
+  - type: textarea
+    id: foto
+    attributes: { label: Foto, description: "Arraste uma imagem para cá (opcional)." }
+  - type: checkboxes
+    id: autorizacao
+    attributes:
+      label: Autorização
+      options:
+        - label: As pessoas citadas autorizaram aparecer no site.
+          required: true

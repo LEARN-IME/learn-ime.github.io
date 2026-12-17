@@ -1,0 +1,72 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection, render } from "astro:content";
+import { u } from "../../lib/util";
+
+export async function getStaticPaths() {
+  const todos = (await getCollection("projetos")).sort((a, b) => a.data.ordem - b.data.ordem || (b.data.ano ?? 0) - (a.data.ano ?? 0));
+  return todos.map((p, i) => ({
+    params: { id: p.id },
+    props: { p, ant: todos[(i - 1 + todos.length) % todos.length], prox: todos[(i + 1) % todos.length] },
+  }));
+}
+const { p, ant, prox } = Astro.props;
+const { Content } = await render(p);
+const d = p.data;
+---
+<Base titulo={`${d.nome} · Projetos`} pagina="projetos" tema="claro" descricao={d.resumo}>
+  <div class="grade abertura">
+    <div class="c1-6"><a class="volta mono seta-link" href={u("/projetos")}>← todos os projetos</a></div>
+    <div class="c1-4">
+      <h1 class="nome-proj">{d.nome}</h1>
+      {d.resumo && <p class="lede">{d.resumo}</p>}
+    </div>
+    <div class="c4-6 recuo" style="display:grid;gap:28px">
+      <div class="arte" data-solido={d.solido} data-cor="var(--l-azul-escuro)" data-traco="1.6" aria-hidden="true"></div>
+      <dl class="ficha mono">
+        {d.ano && <div><dt>ano</dt><dd>{d.ano}</dd></div>}
+        <div><dt>estado</dt><dd>{d.estado}</dd></div>
+        <div><dt>área</dt><dd>{d.area}</dd></div>
+        {d.pessoas && <div><dt>pessoas</dt><dd>{d.pessoas}</dd></div>}
+        {(d.codigo || d.relatorio) && (
+          <div><dt>links</dt><dd>
+            {d.codigo && <a class="seta-link" href={u(d.codigo)}>código ↗</a>}
+            {d.codigo && d.relatorio && " · "}
+            {d.relatorio && <a class="seta-link" href={u(d.relatorio)}>relatório ↗</a>}
+          </dd></div>
+        )}
+      </dl>
+    </div>
+  </div>
+  {p.body?.trim() && (
+    <section class="bloco">
+      <div class="grade">
+        <div class="c1 mono sub">Sobre o projeto</div>
+        <div class="c2-6 recuo texto"><Content /></div>
+      </div>
+    </section>
+  )}
+  <div class="grade" style="padding-bottom:80px">
+    <nav class="navp mono c1-6" aria-label="Outros projetos">
+      <a class="seta-link" href={u(ant.data.pagina || `/projetos/${ant.id}`)}>← {ant.data.nome}</a>
+      <a class="seta-link" href={u(prox.data.pagina || `/projetos/${prox.id}`)}>{prox.data.nome} →</a>
+    </nav>
+  </div>
+</Base>
+
+<style is:global>
+  .volta { display: inline-block; margin-bottom: 36px; }
+  .nome-proj { margin: 0 0 28px; font: 700 clamp(40px, 6vw, 96px)/.92 var(--f-display); letter-spacing: -.03em; }
+  .ficha { margin: 0; display: grid; gap: 0; border-top: 1px solid var(--noite); }
+  .ficha div { display: grid; grid-template-columns: 110px 1fr; padding: 12px 0; border-bottom: 1px solid var(--linha); }
+  .ficha dt { color: var(--sub); }
+  .ficha dd { margin: 0; }
+  .arte { aspect-ratio: 1; width: min(100%, 420px); justify-self: center; align-self: center; }
+  .texto { max-width: 62ch; }
+  .texto p, .texto li { font-size: 18px; line-height: 1.65; }
+  .texto p { margin: 0 0 1.1em; }
+  .texto img { max-width: 100%; height: auto; margin: 1.4em 0; }
+  .texto h2, .texto h3 { font-family: var(--f-display); margin: 1.6em 0 .5em; }
+  .texto a { color: var(--azul-texto); }
+  .navp { display: flex; justify-content: space-between; border-top: 1px solid var(--noite); padding-top: 18px; margin-top: 24px; }
+</style>

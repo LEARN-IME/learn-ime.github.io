@@ -1,0 +1,79 @@
+---
+import Base from "../layouts/Base.astro";
+import Retrato from "../components/Retrato.astro";
+import { getCollection } from "astro:content";
+import { u } from "../lib/util";
+import site from "../data/site.json";
+
+const todas = (await getCollection("conquistas")).sort((a, b) => b.data.ano - a.data.ano);
+const d = todas.find((c) => c.data.destaque) ?? todas[0];
+const resto = todas.filter((c) => c !== d);
+const cats = ["todas", ...new Set(todas.map((c) => c.data.categoria))];
+---
+<Base titulo="Conquistas" pagina="conquistas" tema="claro">
+  <div class="grade abertura">
+    <h1 class="titulo-pag c1-4"><span>Hall da</span><span>Fama</span></h1>
+    <div class="c4-6 recuo" style="align-self:end">
+      <p class="lede">Competições, prêmios, publicações e bolsas de quem faz ou fez parte do LEARN.</p>
+      <div class="filtros mono" role="group" aria-label="Filtrar por categoria" hidden={todas.length === 0}>
+        {cats.map((c, i) => <button aria-pressed={String(i === 0)} data-f={c}>{c.toLowerCase()}</button>)}
+      </div>
+    </div>
+  </div>
+  <div class="grade" style="padding-bottom:clamp(64px,9vw,120px)">
+    {d && (
+      <div class="c1-6">
+        <a class="destaque" href={u(d.data.link || "/conquistas")} data-cat={d.data.categoria}>
+          <Retrato foto={d.data.foto} semente={11} alt={d.data.quem} />
+          <div class="txt">
+            <div><span class="tag mono">{d.data.categoria} · {d.data.ano}</span><h3>{d.data.titulo}</h3></div>
+            <div><p class="quem" style="margin:0 0 8px">{d.data.quem}</p>{d.data.detalhe && <p style="margin:0;color:#d3dcec">{d.data.detalhe}</p>}</div>
+          </div>
+        </a>
+      </div>
+    )}
+    {todas.length === 0 && <p class="c1-6 sub">O Hall da Fama ainda está vazio. Conte uma conquista pelo <a class="seta-link" href={`${site.github}/issues/new?template=2-conquista.yml`}>formulário ↗</a>.</p>}
+    <div class="salao c1-6">
+      {resto.map((c, i) => (
+        <a class="cq" href={u(c.data.link || "/conquistas")} data-cat={c.data.categoria}>
+          <div class="topo-c mono"><span class="tag">{c.data.categoria}</span><span>{c.data.ano}</span></div>
+          <Retrato foto={c.data.foto} semente={i + 20} alt={c.data.quem} />
+          <div><h3>{c.data.titulo}</h3><span class="sub">{c.data.quem}</span></div>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <script>
+    const bts = document.querySelectorAll<HTMLButtonElement>(".filtros button");
+    bts.forEach((b) => b.addEventListener("click", () => {
+      bts.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      document.querySelectorAll<HTMLElement>("[data-cat]").forEach((c) => (c.hidden = b.dataset.f !== "todas" && c.dataset.cat !== b.dataset.f));
+    }));
+  </script>
+</Base>
+
+<style is:global>
+
+  /* destaque: a conquista mais recente em tamanho grande */
+  .destaque { display: grid; grid-template-columns: 2fr 3fr; border: 1px solid var(--noite); background: var(--noite); color: var(--papel); text-decoration: none; }
+  .destaque .retrato { aspect-ratio: auto; min-height: 420px; }
+  .destaque .txt { padding: clamp(24px, 3vw, 48px); display: grid; align-content: space-between; gap: 28px; }
+  .destaque h3 { margin: 14px 0 0; font: 600 clamp(34px, 4.4vw, 68px)/.98 var(--f-display); letter-spacing: -.03em; }
+  .destaque:hover h3 { color: var(--l-bebe); }
+  .destaque .quem { font: 500 clamp(20px, 1.8vw, 26px)/1.2 var(--f-texto); }
+  .destaque .tag { color: var(--l-bebe); }
+
+  .salao { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--noite); border-left: 1px solid var(--noite); margin-top: 32px; }
+  .cq { display: grid; grid-template-rows: auto auto 1fr; gap: 16px; padding: 20px; border-right: 1px solid var(--noite); border-bottom: 1px solid var(--noite); text-decoration: none; background: var(--papel); transition: background .25s; }
+  .cq[hidden], .destaque[hidden] { display: none; }
+  .cq:hover { background: #eef4fb; }
+  .cq .topo-c { display: flex; justify-content: space-between; color: var(--apagado); }
+  .cq .retrato { aspect-ratio: 4/3; }
+  .cq h3 { margin: 0 0 6px; font: 600 clamp(21px, 1.9vw, 28px)/1.08 var(--f-display); }
+  .cq:hover h3 { color: var(--azul-texto); }
+  .tag { display: inline-flex; align-items: center; gap: 8px; }
+  .tag::before { content: ""; width: 8px; height: 8px; background: currentColor; }
+  @media (max-width: 860px) { .destaque { grid-template-columns: 1fr; } .destaque .retrato { min-height: 260px; } .salao { grid-template-columns: 1fr; } }
+  @media (max-width: 1100px) and (min-width: 861px) { .salao { grid-template-columns: repeat(2, 1fr); } }
+</style>

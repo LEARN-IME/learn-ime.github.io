@@ -1,0 +1,15 @@
+---
+// Capa de edição da Gradiente, derivada das capas "Título" do projeto gráfico.
+import escada from "../assets/marca/gradiente-escada.svg?raw";
+import { n2 } from "../lib/util";
+interface Props { numero: number; titulo: string; chamada: string; capa: "noite" | "papel" | "azul" }
+const { numero, titulo, chamada, capa } = Astro.props;
+const logo = escada.replace('role="img" aria-label="Gradiente"', 'aria-hidden="true" focusable="false"');
+---
+<div class={`capa ${capa}`}>
+  <span class="num">nº {n2(numero)}</span>
+  <p class="vert">{titulo}</p>
+  <p class="chamada">{chamada}</p>
+  <div data-ascii data-cols="30" data-rows="17"></div>
+  <div class="logo" set:html={logo} />
+</div>

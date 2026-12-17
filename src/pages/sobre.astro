@@ -1,0 +1,123 @@
+---
+import Base from "../layouts/Base.astro";
+import Avatar from "../components/Avatar.astro";
+import { getCollection } from "astro:content";
+import site from "../data/site.json";
+
+const historia = await getCollection("historia");
+const pessoas = await getCollection("pessoas");
+// os números se atualizam sozinhos a partir do conteúdo; só "membros" vem de src/data/site.json
+const numeros = [
+  ["encontros", (await getCollection("encontros")).length],
+  ["membros", site.membros],
+  ["projetos", (await getCollection("projetos")).length + (await getCollection("pesquisas")).length],
+  ["edições", (await getCollection("edicoes")).length],
+].filter(([, n]) => Number(n) > 0); // números zerados não aparecem
+---
+<Base titulo="Sobre" pagina="sobre" tema="escuro">
+
+  <div class="hero">
+    <p class="vertical" aria-hidden="true">LEARN</p>
+    <div class="hero-texto">
+      <span class="mono apagado">Sobre a liga</span>
+      <h1>Um lugar para aprender Machine Learning em rede.</h1>
+      <p class="sub" style="margin:0">O LEARN foi criado para reunir estudantes interessados em Machine Learning e Redes Neurais, promovendo um ambiente de troca, aprendizado e colaboração acadêmica.</p>
+    </div>
+    <div class="hero-arte" aria-hidden="true">
+      <div data-ascii data-cols="44" data-rows="24"></div>
+      <div data-solido="octaedro" data-cor="var(--papel)" data-traco="1.6" data-vel=".7"></div>
+    </div>
+  </div>
+
+  <section class="bloco" id="objetivos">
+    <div class="grade">
+      <h2 class="sec c1-4" style="margin-bottom:48px">Objetivos</h2>
+      <ol class="objetivos c1-6">
+        <li><b>Debater</b><span>ideias e conceitos ligados à área, incentivando a troca de conhecimento entre os membros.</span></li>
+        <li><b>Conectar</b><span>alunos e professores, fortalecendo a rede de apoio e aprendizado.</span></li>
+        <li><b>Estimular</b><span>a pesquisa e a divulgação científica, tornando o conhecimento mais acessível e aplicável.</span></li>
+        <li><b>Apoiar</b><span>a formação acadêmica, facilitando o desenvolvimento técnico e científico de quem participa.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  {numeros.length > 0 && <section class="bloco">
+    <div class="grade">
+      <h2 class="sec c1-4">Em números</h2>
+      <dl class="numeros c1-6">
+        {numeros.map(([rot, n]) => <div><dt class="mono">{rot}</dt><dd class="odo" data-n={String(n)}>{n}</dd></div>)}
+      </dl>
+    </div>
+  </section>}
+
+  {historia.length > 0 && <section class="bloco" id="historia">
+    <div class="grade">
+      <h2 class="sec c1-4" style="margin-bottom:48px">História</h2>
+      <ol class="linha-tempo c1-6">
+        {historia.map((h) => <li><span class="ano">{h.data.ano}</span><h3>{h.data.titulo}</h3><p>{h.data.texto}</p></li>)}
+      </ol>
+    </div>
+  </section>}
+
+  {pessoas.length > 0 && <section class="bloco" id="pessoas">
+    <div class="grade">
+      <h2 class="sec c1-4" style="margin-bottom:48px">Pessoas</h2>
+      <ul class="pessoas c1-6">
+        {pessoas.map((p) => <li><Avatar foto={p.data.foto} nome={p.data.nome} tamanho={52} /><span><b>{p.data.nome}</b><span class="mono apagado">{p.data.papel}</span></span></li>)}
+      </ul>
+    </div>
+  </section>}
+
+  <script>
+/* odômetro */
+(() => {
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const odos = document.querySelectorAll(".odo");
+  odos.forEach(o => { const n = o.dataset.n; o.setAttribute("aria-label", n);
+    o.innerHTML = [...n].map(() => `<span aria-hidden="true">${"0123456789".repeat(4).split("").map(d => `<i>${d}</i>`).join("")}</span>`).join(""); });
+  const rolar = (o) => [...o.children].forEach((c, i, arr) => { c.style.transitionDelay = (i * 70) + "ms"; c.style.transform = `translateY(-${(arr.length - i) * 10 + +o.dataset.n[i]}em)`; });
+  if (reduz) { odos.forEach(o => [...o.children].forEach((c, i) => { c.style.transition = "none"; c.style.transform = `translateY(-${+o.dataset.n[i]}em)`; })); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { rolar(e.target); io.unobserve(e.target); } }), { threshold: .6 });
+  odos.forEach(o => io.observe(o));
+})();
+
+  </script>
+</Base>
+
+<style is:global>
+  .hero { position: relative; z-index: 1; display: grid; grid-template-columns: auto 1fr 1fr; gap: 0 4vw; padding: 40px var(--margem) 64px; min-height: min(78svh, 720px); overflow: hidden; }
+  .vertical { writing-mode: vertical-rl; transform: rotate(180deg); margin: 0; font: 700 clamp(110px, 19vh, 220px)/.8 var(--f-display); align-self: end; }
+  .hero-texto { align-self: center; max-width: 34ch; }
+  .hero-texto h1 { margin: 0 0 18px; font: 700 clamp(30px, 3vw, 44px)/1.06 var(--f-display); }
+  .hero-arte { position: relative; align-self: center; justify-self: center; width: min(36vw, 520px); aspect-ratio: 1; }
+  .hero-arte [data-ascii] { position: absolute; inset: 8% 0 0 12%; color: var(--azul); }
+  .hero-arte [data-ascii] pre { margin: 0; font: 600 clamp(8px, .9vw, 13px)/1.12 var(--f-mono); letter-spacing: .08em; }
+  .hero-arte [data-solido] { position: absolute; inset: 0 22% 22% 0; }
+
+  .numeros { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--forte); margin-top: 48px; }
+  .numeros div { padding: 16px 14px 0 0; }
+  .numeros dt { color: var(--apagado); }
+  .odo { display: flex; margin: 0; font: 700 clamp(54px, 7vw, 108px)/1 var(--f-display); height: 1em; overflow: hidden; mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+  .odo span { display: flex; flex-direction: column; transition: transform 900ms cubic-bezier(.16,1,.3,1); }
+  .odo span i { font-style: normal; height: 1em; width: .64em; text-align: center; }
+
+  .linha-tempo { list-style: none; margin: 0; padding: 0; }
+  .linha-tempo li { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 24px; padding: 26px 0; border-top: 1px solid var(--regua); align-items: baseline; }
+  .linha-tempo .ano { font: 700 clamp(40px, 5vw, 76px)/1 var(--f-display); color: transparent; -webkit-text-stroke: 1px var(--nevoa); transition: color .2s; }
+  .linha-tempo li:hover .ano { color: var(--azul); -webkit-text-stroke-color: var(--azul); }
+  .linha-tempo h3 { margin: 0; font: 600 22px/1.15 var(--f-display); }
+  .linha-tempo p { margin: 0; color: var(--sub); }
+
+  .objetivos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--forte); }
+  .objetivos li { padding: 20px 24px 0 0; display: grid; gap: 8px; align-content: start; }
+  .objetivos b { font: 600 clamp(24px, 2.4vw, 34px)/1 var(--f-display); color: var(--azul-claro); }
+  .objetivos span { color: var(--sub); }
+  .pessoas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--forte); }
+  .pessoas li { padding: 18px 14px 18px 0; border-bottom: 1px solid var(--regua); display: flex; gap: 16px; align-items: center; }
+  .pessoas li > span:last-child { display: grid; gap: 4px; }
+  .pessoas b { font: 600 22px/1.1 var(--f-display); }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: auto 1fr; } .hero-arte { grid-column: 1 / -1; width: 86vw; order: -1; }
+    .numeros, .pessoas, .objetivos { grid-template-columns: 1fr 1fr; } .linha-tempo li { grid-template-columns: 1fr 2fr; } .linha-tempo p { grid-column: 2; }
+  }
+</style>

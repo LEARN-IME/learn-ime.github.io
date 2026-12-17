@@ -1,0 +1,40 @@
+# Quando alguém da diretoria aplica a etiqueta "aprovado" numa issue de evento, conquista ou pesquisa,
+# este workflow gera o arquivo de conteúdo e abre um pull request. Revise e faça o merge: o site atualiza sozinho.
+name: Issue aprovada vira conteúdo
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  gerar:
+    if: github.event.label.name == 'aprovado'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: conteudo
+        run: node .github/scripts/issue-para-conteudo.mjs
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: conteudo/issue-${{ github.event.issue.number }}
+          commit-message: "${{ steps.conteudo.outputs.titulo }} (#${{ github.event.issue.number }})"
+          title: "${{ steps.conteudo.outputs.titulo }}"
+          body: |
+            Gerado a partir da issue #${{ github.event.issue.number }}.
+            Confira o arquivo `${{ steps.conteudo.outputs.arquivo }}` e faça o merge para publicar.
+
+            Closes #${{ github.event.issue.number }}
+          labels: conteúdo
+      - if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} --repo ${{ github.repository }} \
+            --body "Não consegui gerar o conteúdo automaticamente. Veja o log em ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} e corrija a issue (ou adicione pelo painel do Pages CMS)."

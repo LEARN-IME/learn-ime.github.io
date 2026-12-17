@@ -1,0 +1,296 @@
+# Painel de edição do site (Pages CMS: https://app.pagescms.org).
+# Entre com a conta do GitHub, abra este repositório e edite pelo navegador.
+# Cada "salvar" vira um commit; o site é publicado de novo sozinho em ~1 minuto.
+
+media:
+  - name: imagens
+    label: Imagens e fotos
+    input: public/uploads
+    output: /uploads
+    categories: [image]
+    rename: safe
+    maxsize: 3MB
+  - name: pdfs
+    label: PDFs da Gradiente
+    input: public/gradiente
+    output: /gradiente
+    extensions: [pdf]
+    maxsize: 60MB
+
+content:
+  # ---------------------------------------------------------------- agenda
+  - name: eventos
+    label: Eventos
+    type: collection
+    path: src/content/eventos
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [nome, data, tipo]
+      primary: nome
+      sort: [data, nome]
+      default: { sort: data, order: desc }
+    fields:
+      - { name: nome, label: Nome do evento, type: string, required: true }
+      - { name: data, label: Data, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: local, label: Local, type: string, required: true }
+      - name: tipo
+        label: Tipo
+        type: select
+        required: true
+        options:
+          values:
+            - { value: organizado, label: Organizado pelo LEARN }
+            - { value: participação, label: Participação do LEARN }
+      - { name: resumo, label: Resumo (uma linha), type: string, required: true }
+      - { name: link, label: Link (inscrição, página do evento ou fotos), type: string }
+
+  - name: encontros
+    label: Encontros de estudo
+    type: collection
+    path: src/content/encontros
+    filename: "{year}-{month}-{day}.md"
+    view:
+      fields: [data, tema, quem]
+      primary: tema
+      default: { sort: data, order: desc }
+    fields:
+      - { name: data, label: Data, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: tema, label: Tema, type: string, required: true }
+      - { name: quem, label: Quem apresenta, type: string, required: true }
+      - { name: local, label: Local, type: string, required: true, default: "IME-USP" }
+      - { name: material, label: Slides / notebook (link ou arquivo), type: string, description: "Pode ser um link (Drive, GitHub, Colab)." }
+
+  # ---------------------------------------------------------------- pessoas e conquistas
+  - name: conquistas
+    label: Hall da Fama
+    type: collection
+    path: src/content/conquistas
+    filename: "{fields.ano}-{primary}.md"
+    view:
+      fields: [titulo, quem, ano, categoria]
+      primary: titulo
+      default: { sort: ano, order: desc }
+    fields:
+      - { name: titulo, label: Conquista, type: string, required: true, description: "Ex.: 1º lugar no Hackathon X" }
+      - { name: quem, label: Quem, type: string, required: true }
+      - { name: ano, label: Ano, type: number, required: true }
+      - name: categoria
+        label: Categoria
+        type: select
+        required: true
+        options: { values: [Competição, Publicação, Bolsa, Prêmio, Carreira] }
+      - { name: detalhe, label: Detalhe (uma linha), type: string }
+      - { name: foto, label: Foto, type: image, options: { media: imagens, path: conquistas } }
+      - { name: link, label: Link, type: string }
+      - { name: destaque, label: Mostrar em destaque no topo, type: boolean, default: false }
+
+  - name: pessoas
+    label: Diretoria
+    type: file
+    path: src/content/pessoas.yml
+    list: true
+    fields:
+      - { name: id, label: Identificador (único, sem espaços), type: string, required: true }
+      - { name: nome, label: Nome, type: string, required: true }
+      - { name: papel, label: Cargo, type: string, required: true }
+      - { name: foto, label: Foto, type: image, options: { media: imagens, path: pessoas } }
+
+  # ---------------------------------------------------------------- projetos e pesquisa
+  - name: projetos
+    label: Projetos da liga
+    type: collection
+    path: src/content/projetos
+    filename: "{primary}.md"
+    view:
+      fields: [nome, ano, estado]
+      primary: nome
+      default: { sort: ordem, order: asc }
+    fields:
+      - { name: nome, label: Nome, type: string, required: true }
+      - { name: ano, label: Ano de início, type: number }
+      - name: estado
+        label: Estado
+        type: select
+        required: true
+        options: { values: [em andamento, concluído] }
+      - { name: area, label: Área, type: string, required: true }
+      - { name: resumo, label: Resumo (uma linha), type: string }
+      - &solido
+        name: solido
+        label: Sólido do card
+        type: select
+        default: cubo
+        options:
+          values:
+            - { value: cubo, label: Cubo }
+            - { value: octaedro, label: Octaedro }
+            - { value: tetraedro, label: Tetraedro }
+            - { value: tesseract, label: Tesseract (hipercubo) }
+            - { value: prisma, label: Prisma triangular }
+            - { value: estrela, label: Octaedro estrelado }
+      - { name: pessoas, label: Pessoas, type: string }
+      - { name: codigo, label: Link do código, type: string }
+      - { name: relatorio, label: Link do relatório, type: string }
+      - { name: pagina, label: Página própria no site (opcional), type: string, description: "Ex.: /gradiente. Deixe vazio para usar a página padrão do projeto." }
+      - { name: ordem, label: Ordem na lista, type: number, default: 10 }
+      - { name: body, label: Texto da página do projeto, type: rich-text, options: { media: imagens, path: projetos } }
+
+  - name: pesquisas
+    label: Pesquisa dos membros
+    type: collection
+    path: src/content/pesquisas
+    filename: "{fields.ano}-{primary}.md"
+    view:
+      fields: [titulo, autores, ano, tipo]
+      primary: titulo
+      default: { sort: ano, order: desc }
+    fields:
+      - { name: titulo, label: Título do trabalho, type: string, required: true }
+      - { name: autores, label: Autores, type: string, required: true }
+      - name: tipo
+        label: Tipo
+        type: select
+        required: true
+        options: { values: [Iniciação científica, TCC, Mestrado, Doutorado, Artigo, Outro] }
+      - { name: orientacao, label: Orientação, type: string }
+      - { name: ano, label: Ano, type: number, required: true }
+      - { name: link, label: Link (artigo, repositório, pôster), type: string }
+      - { name: foto, label: Foto de quem pesquisa (aparece redonda), type: image, options: { media: imagens, path: pesquisas } }
+      - { name: imagem, label: Imagem do trabalho (escolhida por quem pesquisa), type: image, options: { media: imagens, path: pesquisas } }
+      - *solido
+      - { name: body, label: Resumo, type: rich-text }
+
+  # ---------------------------------------------------------------- Gradiente
+  - name: edicoes
+    label: Gradiente (edições)
+    type: collection
+    path: src/content/edicoes
+    filename: "{fields.numero}.md"
+    view:
+      fields: [numero, chamada, data]
+      primary: chamada
+      default: { sort: numero, order: desc }
+    fields:
+      - { name: numero, label: Número, type: number, required: true }
+      - { name: titulo, label: Palavra vertical da capa, type: string, required: true }
+      - { name: chamada, label: Chamada principal, type: string, required: true }
+      - { name: data, label: Data de lançamento, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - name: capa
+        label: Fundo da capa
+        type: select
+        required: true
+        options:
+          values:
+            - { value: noite, label: Azul-noite }
+            - { value: papel, label: Papel }
+            - { value: azul, label: Azul }
+      - { name: pdf, label: PDF da edição, type: file, required: true, options: { media: pdfs } }
+      - name: secoes
+        label: As 4 seções
+        type: object
+        fields:
+          - name: panorama
+            label: Panorama
+            type: object
+            fields:
+              - { name: titulo, label: Título da matéria, type: string, required: true }
+              - { name: resumo, label: Resumo, type: text, required: true }
+              - { name: pagina, label: Página no PDF, type: number, required: true }
+          - name: horizonte
+            label: Horizonte
+            type: object
+            fields:
+              - { name: titulo, label: Título da matéria, type: string, required: true }
+              - { name: resumo, label: Resumo, type: text, required: true }
+              - { name: pagina, label: Página no PDF, type: number, required: true }
+          - name: fronteira
+            label: Fronteira
+            type: object
+            fields:
+              - { name: titulo, label: Título da matéria, type: string, required: true }
+              - { name: resumo, label: Resumo, type: text, required: true }
+              - { name: pagina, label: Página no PDF, type: number, required: true }
+          - name: perspectiva
+            label: Perspectiva
+            type: object
+            fields:
+              - { name: titulo, label: Título da matéria, type: string, required: true }
+              - { name: resumo, label: Resumo, type: text, required: true }
+              - { name: pagina, label: Página no PDF, type: number, required: true }
+      - { name: body, label: Editorial, type: rich-text }
+
+  # ---------------------------------------------------------------- textos gerais
+  - name: historia
+    label: História (linha do tempo)
+    type: file
+    path: src/content/historia.yml
+    list: true
+    fields:
+      - { name: id, label: Identificador (único, sem espaços), type: string, required: true }
+      - { name: ano, label: Ano, type: string, required: true }
+      - { name: titulo, label: Título, type: string, required: true }
+      - { name: texto, label: Texto, type: text, required: true }
+
+  - name: textos
+    label: Textos das páginas
+    type: file
+    path: src/data/textos.json
+    fields:
+      - name: estudos
+        label: Estudos
+        type: object
+        fields:
+          - { name: como, label: Como funcionam os encontros, type: text }
+          - name: trilha
+            label: Trilha de estudo (cada item é uma camada)
+            type: object
+            list: true
+            fields:
+              - { name: nome, label: Nome da camada, type: string, required: true, description: "Ex.: Entrada, Oculta I, Saída" }
+              - { name: topicos, label: Tópicos, type: string, list: true }
+      - name: participe
+        label: Participe
+        type: object
+        fields:
+          - { name: intro, label: Quem pode participar, type: text }
+          - name: passos
+            label: Como entrar (passos)
+            type: object
+            list: true
+            fields:
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: texto, label: Texto, type: text }
+          - name: faq
+            label: Perguntas frequentes
+            type: object
+            list: true
+            fields:
+              - { name: pergunta, label: Pergunta, type: string, required: true }
+              - { name: resposta, label: Resposta, type: text, required: true }
+      - name: gradiente
+        label: Gradiente
+        type: object
+        fields:
+          - { name: sobre, label: Frequência e tema da newsletter, type: text }
+          - name: secoes
+            label: O que cada seção cobre
+            type: object
+            fields:
+              - { name: panorama, label: Panorama, type: string }
+              - { name: horizonte, label: Horizonte, type: string }
+              - { name: fronteira, label: Fronteira, type: string }
+              - { name: perspectiva, label: Perspectiva, type: string }
+
+  - name: site
+    label: Configurações gerais
+    type: file
+    path: src/data/site.json
+    fields:
+      - { name: nome, label: Nome da liga, type: string }
+      - { name: frase, label: Frase da página inicial, type: text }
+      - { name: email, label: E-mail, type: string }
+      - { name: instagram, label: Instagram (link), type: string }
+      - { name: github, label: GitHub (link), type: string }
+      - { name: inscricao, label: Link do formulário de inscrição, type: string }
+      - { name: membros, label: Número de membros (aparece em Sobre; 0 esconde), type: number }
+      - { name: endereco, label: Endereço (uma linha por item), type: string, list: true }

@@ -1,0 +1,15 @@
+name: Erro ou sugestão no site
+description: Algo quebrado, um texto errado ou uma ideia para o site.
+title: "[Site] "
+labels: [site]
+body:
+  - type: input
+    id: pagina
+    attributes: { label: Em qual página?, placeholder: "ex.: /eventos" }
+  - type: textarea
+    id: descricao
+    attributes: { label: O que aconteceu ou o que você sugere? }
+    validations: { required: true }
+  - type: textarea
+    id: imagem
+    attributes: { label: Captura de tela (opcional) }

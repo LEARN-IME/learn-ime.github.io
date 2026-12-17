@@ -1,0 +1,9 @@
+---
+// Foto redonda de uma pessoa; sem foto, as iniciais.
+import { u, iniciais } from "../lib/util";
+interface Props { foto?: string; nome: string; tamanho?: number }
+const { foto, nome, tamanho = 56 } = Astro.props;
+---
+<span class="avatar" style={`--t:${tamanho}px`}>
+  {foto ? <img src={u(foto)} alt={nome} loading="lazy" /> : <span aria-hidden="true">{iniciais(nome) || "?"}</span>}
+</span>
