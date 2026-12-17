@@ -10,11 +10,11 @@ const hoje = new Date();
 const encontros = (await getCollection("encontros")).sort((a, b) => +a.data.data - +b.data.data);
 let proximo = 0; // destaca o primeiro encontro que ainda não aconteceu
 ---
-<Base titulo="Estudos" pagina="estudos" tema="claro">
+<Base titulo="Reuniões" pagina="reunioes" tema="claro">
 
   <div class="grade hero">
     <div class="esq">
-      <h1 class="titulo-pag"><span>Estu</span><span>dos</span></h1>
+      <h1 class="titulo-pag"><span>Reu</span><span>niões</span></h1>
       <p class="quando mono"><span>{site.encontros.quando}</span><span>{site.encontros.onde}</span></p>
       {T.como && <p class="lede" style="margin-top:20px">{T.como}</p>}
     </div>

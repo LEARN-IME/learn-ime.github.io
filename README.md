@@ -71,6 +71,6 @@ Na Gradiente cada seção tem o seu: Panorama (cubo), Horizonte (octaedro), Fron
 
 ## Antes de publicar
 
-- Textos de Estudos, Participe e Gradiente ficam em **Textos das páginas** no painel; cada bloco só aparece no site depois de preenchido.
+- Textos de Reuniões, Participe e Gradiente ficam em **Textos das páginas** no painel; cada bloco só aparece no site depois de preenchido.
 - Nomes e fotos de membros só com autorização de cada pessoa.
 - A fonte oficial do manual (TT Commons Pro) é paga; o site usa Readex Pro, a alternativa indicada no manual.

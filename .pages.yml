@@ -237,7 +237,7 @@ content:
     path: src/data/textos.json
     fields:
       - name: estudos
-        label: Estudos
+        label: Reuniões
         type: object
         fields:
           - { name: como, label: Como funcionam os encontros, type: text }

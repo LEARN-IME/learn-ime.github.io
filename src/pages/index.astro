@@ -10,7 +10,7 @@ const hoje = new Date();
 const encontro = (await getCollection("encontros")).filter((e) => e.data.data >= hoje).sort((a, b) => +a.data.data - +b.data.data)[0];
 const evento = (await getCollection("eventos")).filter((e) => e.data.data >= hoje).sort((a, b) => +a.data.data - +b.data.data)[0];
 const edicao = (await getCollection("edicoes")).sort((a, b) => b.data.numero - a.data.numero)[0];
-const saidas = [["Sobre", "/sobre"], ["Estudos", "/estudos"], ["Eventos", "/eventos"], ["Projetos", "/projetos"], ["Conquistas", "/conquistas"], ["Gradiente", "/gradiente"], ["Participe", "/participe"]].map(([n, h]) => [n, u(h)]);
+const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/eventos"], ["Projetos", "/projetos"], ["Conquistas", "/conquistas"], ["Gradiente", "/gradiente"], ["Participe", "/participe"]].map(([n, h]) => [n, u(h)]);
 ---
 <Base titulo={`LEARN · ${site.nome} · IME-USP`} pagina="inicio" tema="escuro">
   <div class="hero">
@@ -27,13 +27,13 @@ const saidas = [["Sobre", "/sobre"], ["Estudos", "/estudos"], ["Eventos", "/even
       <h2 class="sec c1-6" style="font-size:clamp(32px,4vw,56px)">Agora</h2>
       <div class="agora c1-6">
         {encontro ? (
-          <a href={u("/estudos#agenda")}>
+          <a href={u("/reunioes#agenda")}>
             <span class="mono apagado">próximo encontro · {ddmm(encontro.data.data)}</span>
             <h3>{encontro.data.tema}</h3>
             <span class="sub">{encontro.data.quem} · {encontro.data.local}</span>
           </a>
         ) : (
-          <a href={u("/estudos")}>
+          <a href={u("/reunioes")}>
             <span class="mono apagado">encontros semanais</span>
             <h3>{site.encontros.quando}</h3>
             <span class="sub">{site.encontros.onde}</span>
