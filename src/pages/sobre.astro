@@ -7,12 +7,28 @@ import site from "../data/site.json";
 const historia = await getCollection("historia");
 const pessoas = (await getCollection("pessoas")).sort((a, b) => a.data.nome.localeCompare(b.data.nome, "pt-BR"));
 // os números se atualizam sozinhos a partir do conteúdo; só "membros" vem de src/data/site.json
-const numeros = [
-  ["encontros", (await getCollection("encontros")).length],
-  ["membros", site.membros],
-  ["projetos", (await getCollection("projetos")).length + (await getCollection("pesquisas")).length],
-  ["edições", (await getCollection("edicoes")).length],
-].filter(([, n]) => Number(n) > 0); // números zerados não aparecem
+const todosEncontros = await getCollection("encontros");
+const hoje = new Date();
+// Estimativa dos encontros que já aconteceram: uma sexta por semana desde site.encontros.desde,
+// só nos meses letivos (mar–jun, ago–nov), tirando 1 em cada 8 por feriados e semanas sem encontro.
+// Fica arredondada para baixo na dezena e aparece com "+", porque não é uma contagem exata.
+function estimarEncontros() {
+  const desde = new Date((site.encontros as { desde?: string }).desde ?? "");
+  if (isNaN(+desde)) return 0;
+  const dia = new Date(desde);
+  dia.setDate(dia.getDate() + ((5 - dia.getDay() + 7) % 7)); // primeira sexta
+  let sextas = 0;
+  for (; dia <= hoje; dia.setDate(dia.getDate() + 7)) if ([2, 3, 4, 5, 7, 8, 9, 10].includes(dia.getMonth())) sextas++;
+  return Math.round(sextas * 7 / 8);
+}
+const passados = todosEncontros.filter((e) => e.data.data < hoje).length;
+const estimados = Math.max(estimarEncontros(), passados);
+const numeros: [string, number, string][] = [
+  ["encontros", estimados >= 20 ? Math.floor(estimados / 10) * 10 : estimados, estimados >= 20 ? "+" : ""],
+  ["membros", site.membros, ""],
+  ["projetos", (await getCollection("projetos")).length + (await getCollection("pesquisas")).length, ""],
+  ["edições", (await getCollection("edicoes")).length, ""],
+].filter(([, n]) => Number(n) > 0) as [string, number, string][]; // números zerados não aparecem
 ---
 <Base titulo="Sobre" pagina="sobre" tema="escuro">
 
@@ -45,7 +61,7 @@ const numeros = [
     <div class="grade">
       <h2 class="sec c1-4">Em números</h2>
       <dl class="numeros c1-6">
-        {numeros.map(([rot, n]) => <div><dt class="mono">{rot}</dt><dd class="odo" data-n={String(n)}>{n}</dd></div>)}
+        {numeros.map(([rot, n, mais]) => <div><dt class="mono">{rot}</dt><dd class="odo" data-n={String(n)} data-mais={mais}>{n}{mais}</dd></div>)}
       </dl>
     </div>
   </section>}
@@ -73,10 +89,11 @@ const numeros = [
 (() => {
   const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const odos = document.querySelectorAll(".odo");
-  odos.forEach(o => { const n = o.dataset.n; o.setAttribute("aria-label", n);
-    o.innerHTML = [...n].map(() => `<span aria-hidden="true">${"0123456789".repeat(4).split("").map(d => `<i>${d}</i>`).join("")}</span>`).join(""); });
-  const rolar = (o) => [...o.children].forEach((c, i, arr) => { c.style.transitionDelay = (i * 70) + "ms"; c.style.transform = `translateY(-${(arr.length - i) * 10 + +o.dataset.n[i]}em)`; });
-  if (reduz) { odos.forEach(o => [...o.children].forEach((c, i) => { c.style.transition = "none"; c.style.transform = `translateY(-${+o.dataset.n[i]}em)`; })); return; }
+  odos.forEach(o => { const n = o.dataset.n, mais = o.dataset.mais || ""; o.setAttribute("aria-label", n + mais);
+    o.innerHTML = [...n].map(() => `<span aria-hidden="true">${"0123456789".repeat(4).split("").map(d => `<i>${d}</i>`).join("")}</span>`).join("")
+      + (mais ? `<b class="mais" aria-hidden="true">${mais}</b>` : ""); });
+  const rolar = (o) => [...o.querySelectorAll(":scope > span")].forEach((c, i, arr) => { c.style.transitionDelay = (i * 70) + "ms"; c.style.transform = `translateY(-${(arr.length - i) * 10 + +o.dataset.n[i]}em)`; });
+  if (reduz) { odos.forEach(o => [...o.querySelectorAll(":scope > span")].forEach((c, i) => { c.style.transition = "none"; c.style.transform = `translateY(-${+o.dataset.n[i]}em)`; })); return; }
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { rolar(e.target); io.unobserve(e.target); } }), { threshold: .6 });
   odos.forEach(o => io.observe(o));
 })();
@@ -100,6 +117,7 @@ const numeros = [
   .odo { display: flex; margin: 0; font: 700 clamp(54px, 7vw, 108px)/1 var(--f-display); height: 1em; overflow: hidden; mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
   .odo span { display: flex; flex-direction: column; transition: transform 900ms cubic-bezier(.16,1,.3,1); }
   .odo span i { font-style: normal; height: 1em; width: .64em; text-align: center; }
+  .odo .mais { font-weight: inherit; color: var(--acento); margin-left: .04em; }
 
   .linha-tempo { list-style: none; margin: 0; padding: 0; }
   .linha-tempo li { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 24px; padding: 26px 0; border-top: 1px solid var(--regua); align-items: baseline; }

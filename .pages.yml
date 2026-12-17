@@ -306,6 +306,7 @@ content:
         fields:
           - { name: quando, label: Quando, type: string, description: "Ex.: Toda sexta, às 14h" }
           - { name: onde, label: Onde, type: string }
+          - { name: desde, label: Primeiro semestre com encontros semanais, type: date, options: { format: yyyy-MM-dd }, description: "Usado para estimar quantos encontros já aconteceram (Sobre > Em números)." }
       - name: locais
         label: Endereços (rodapé)
         type: object
