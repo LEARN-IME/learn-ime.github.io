@@ -11,10 +11,10 @@
   "gradiente": {
     "sobre": "",
     "secoes": {
-      "panorama": "O que aconteceu na área: as notícias de IA e aprendizado de máquina que marcaram o período.",
-      "horizonte": "Para onde a área caminha: tendências, ferramentas e aplicações que estão surgindo.",
-      "fronteira": "Pesquisa de ponta explicada: artigos recentes e as ideias por trás deles.",
-      "perspectiva": "Opinião e reflexão: textos sobre ética, carreira e os rumos da inteligência artificial."
+      "panorama": "Os avanços da área comentados com olhar crítico por quem entende do assunto.",
+      "horizonte": "As pesquisas feitas dentro do LEARN e os avanços do próprio grupo.",
+      "fronteira": "Papers e avanços difíceis explicados de forma clara, para entender a ideia sem se perder no jargão.",
+      "perspectiva": "Opinião e senso crítico sobre os rumos da área, além de recomendações de livros, filmes e outras descobertas."
     }
   }
 }
