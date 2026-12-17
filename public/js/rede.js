@@ -19,7 +19,10 @@
     const medida = el("a", { class: "saida" }), tt = el("text", {}, medida);
     const rotulo = Math.max(...camadas[U].map(([n]) => { tt.textContent = n; return tt.getComputedTextLength(); }));
     medida.remove();
-    const esq = estreito ? 30 : .1 * W, dir = Math.max(estreito ? 0 : .22 * W, rotulo + dx + 6);
+    const mg = el("g", { class: "entrada" }), lt = el("text", {}, mg);
+    const letra = Math.max(...camadas[0].map((c) => { lt.textContent = c; return lt.getComputedTextLength(); }));
+    mg.remove();
+    const esq = estreito ? letra + dx + 16 : .1 * W, dir = Math.max(estreito ? 0 : .22 * W, rotulo + dx + (estreito ? 18 : 6));
     const xs = camadas.map((_, i) => esq + (W - esq - dir) * i / U);
     const t = estreito ? .75 : 1; // nós menores no celular
     // cada camada ocupa uma altura proporcional ao número de nós: camadas estreitas ficam compactas no centro
@@ -112,5 +115,7 @@
   };
   requestAnimationFrame(probs);
   let montarT; addEventListener("resize", () => { clearTimeout(montarT); montarT = setTimeout(montar, 150); });
+  // os nomes das páginas são medidos para caber na tela: refaz a rede quando a fonte do site terminar de carregar
+  if (document.fonts) document.fonts.ready.then(() => montar());
   if (!reduz) { disparar(); setInterval(disparar, 1400); requestAnimationFrame(loop); }
 })();
