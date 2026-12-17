@@ -4,7 +4,10 @@ import Avatar from "../components/Avatar.astro";
 import { getCollection } from "astro:content";
 import site from "../data/site.json";
 
-const historia = await getCollection("historia");
+// linha do tempo do mais antigo para o mais recente, pelo número no começo do campo "ano"
+// (aceita "2022" ou "2022 · 2º semestre"); no mesmo ano, vale a ordem do arquivo
+const anoDe = (a: string) => parseInt(a.match(/\d{4}/)?.[0] ?? "", 10) || Infinity;
+const historia = (await getCollection("historia")).map((h, i) => ({ h, i })).sort((a, b) => anoDe(a.h.data.ano) - anoDe(b.h.data.ano) || a.i - b.i).map(({ h }) => h);
 const todasPessoas = (await getCollection("pessoas")).sort((a, b) => a.data.nome.localeCompare(b.data.nome, "pt-BR"));
 const pessoas = todasPessoas.filter((p) => !p.data.saida);
 // ex-membros: quem saiu mais recentemente primeiro
