@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import site from "../data/site.json";
 import textos from "../data/textos.json";
-const T = textos.participe as { intro: string; passos: { titulo: string; texto: string }[]; faq: { pergunta: string; resposta: string }[] };
+const T = textos.participe as { intro: string; motivos?: { titulo: string; texto: string }[]; passos: { titulo: string; texto: string }[]; faq: { pergunta: string; resposta: string }[] };
 ---
 <Base titulo="Participe" pagina="participe" tema="escuro">
   <div class="grade abertura">
@@ -10,6 +10,15 @@ const T = textos.participe as { intro: string; passos: { titulo: string; texto: 
     <div class="arte c4-6" data-solido="tesseract" data-cor="var(--azul-claro)" data-traco="1.6" aria-hidden="true"></div>
     {T.intro && <p class="lede c1-4" style="margin-top:28px">{T.intro}</p>}
   </div>
+
+  {(T.motivos ?? []).length > 0 && (
+    <section class="bloco">
+      <div class="grade">
+        <h2 class="sec c1-6" style="margin-bottom:48px">Por que participar</h2>
+        <ul class="motivos c1-6">{T.motivos!.map((m) => <li><h3>{m.titulo}</h3><p>{m.texto}</p></li>)}</ul>
+      </div>
+    </section>
+  )}
 
   {(T.passos.length > 0 || site.inscricao) && (
     <section class="bloco">
@@ -50,6 +59,10 @@ const T = textos.participe as { intro: string; passos: { titulo: string; texto: 
   .passos li::before { content: "0" counter(p); display: block; font: 700 clamp(44px, 5vw, 72px)/1 var(--f-display); color: transparent; -webkit-text-stroke: 1px var(--nevoa); margin-bottom: 14px; }
   .passos h3 { margin: 0 0 8px; font: 600 24px/1.15 var(--f-display); }
   .passos p { margin: 0; color: var(--sub); }
+  .motivos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--forte); }
+  .motivos li { padding: 20px 24px 0 0; }
+  .motivos h3 { margin: 0 0 8px; font: 600 clamp(24px, 2.4vw, 34px)/1.1 var(--f-display); color: var(--azul-claro); }
+  .motivos p { margin: 0; color: var(--sub); max-width: 34ch; }
 
   .faq { border-top: 1px solid var(--forte); }
   .faq details { border-bottom: 1px solid var(--regua); }
@@ -65,5 +78,9 @@ const T = textos.participe as { intro: string; passos: { titulo: string; texto: 
   .contato b { font: 700 clamp(24px, 2.6vw, 38px)/1 var(--f-display); }
   .contato a:hover b { color: var(--azul-claro); }
   .arte { width: min(100%, 460px); aspect-ratio: 1; justify-self: end; align-self: center; margin-block: -40px; }
-  @media (max-width: 860px) { .passos, .contato { grid-template-columns: 1fr; gap: 24px; } .arte { display: none; } }
+  /* tesseract ao lado do título e do texto, para não abrir um vão entre os dois */
+  .abertura .arte { grid-row: 1 / span 2; }
+  .abertura .titulo-pag { grid-row: 1; align-self: end; }
+  .abertura .lede { grid-row: 2; align-self: start; }
+  @media (max-width: 860px) { .abertura .titulo-pag, .abertura .lede { grid-row: auto; } .passos, .motivos, .contato { grid-template-columns: 1fr; gap: 24px; } .arte { display: none; } }
 </style>

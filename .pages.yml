@@ -252,7 +252,14 @@ content:
         label: Participe
         type: object
         fields:
-          - { name: intro, label: Quem pode participar, type: text }
+          - { name: intro, label: Como entrar (texto de abertura), type: text }
+          - name: motivos
+            label: Por que participar
+            type: object
+            list: true
+            fields:
+              - { name: titulo, label: Título, type: string, required: true }
+              - { name: texto, label: Texto, type: text }
           - name: passos
             label: Como entrar (passos)
             type: object

@@ -4,7 +4,21 @@
     "trilha": []
   },
   "participe": {
-    "intro": "",
+    "intro": "Para entrar na LEARN, basta falar com alguém da liga, pessoalmente ou pelos contatos no fim desta página.",
+    "motivos": [
+      {
+        "titulo": "Conhecimento",
+        "texto": "Estudar aprendizado de máquina e redes neurais em grupo, dos fundamentos até artigos recentes."
+      },
+      {
+        "titulo": "Habilidades",
+        "texto": "Tirar a teoria do papel com projetos, código e apresentações feitos junto com outras pessoas."
+      },
+      {
+        "titulo": "Pesquisa",
+        "texto": "Ter contato com pesquisa: acompanhar o trabalho dos membros e conhecer quem pesquisa na área."
+      }
+    ],
     "passos": [],
     "faq": []
   },
