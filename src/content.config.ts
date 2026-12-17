@@ -111,7 +111,14 @@ const encontros = defineCollection({
 
 const pessoas = defineCollection({
   loader: file("./src/content/pessoas.yml"),
-  schema: z.object({ nome: z.string(), papel: z.string().optional(), foto: z.string().optional() }),
+  schema: z.object({
+    nome: z.string(),
+    papel: z.string().optional(),
+    foto: z.string().optional(),
+    // preenchido = ex-membro: aparece em "Ex-membros", não em "Integrantes"
+    saida: z.coerce.number().int().optional(),
+    agora: z.string().optional(), // onde a pessoa está hoje (opcional, só para ex-membros)
+  }),
 });
 
 const historia = defineCollection({

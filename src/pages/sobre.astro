@@ -5,7 +5,10 @@ import { getCollection } from "astro:content";
 import site from "../data/site.json";
 
 const historia = await getCollection("historia");
-const pessoas = (await getCollection("pessoas")).sort((a, b) => a.data.nome.localeCompare(b.data.nome, "pt-BR"));
+const todasPessoas = (await getCollection("pessoas")).sort((a, b) => a.data.nome.localeCompare(b.data.nome, "pt-BR"));
+const pessoas = todasPessoas.filter((p) => !p.data.saida);
+// ex-membros: quem saiu mais recentemente primeiro
+const exMembros = todasPessoas.filter((p) => p.data.saida).sort((a, b) => b.data.saida! - a.data.saida! || a.data.nome.localeCompare(b.data.nome, "pt-BR"));
 // os números se atualizam sozinhos a partir do conteúdo; só "membros" vem de src/data/site.json
 const todosEncontros = await getCollection("encontros");
 const hoje = new Date();
@@ -84,6 +87,22 @@ const numeros: [string, number, string][] = [
     </div>
   </section>}
 
+  {exMembros.length > 0 && <section class="bloco" id="ex-membros" aria-labelledby="t-ex">
+    <div class="grade">
+      <h2 class="sec c1-4" id="t-ex">Ex-membros</h2>
+      <p class="c4-6 recuo sub" style="margin:0;align-self:end">Quem já passou pelo LEARN e por onde anda agora.</p>
+      <ul class="ex c1-6">
+        {exMembros.map((p) => (
+          <li>
+            <Avatar foto={p.data.foto} nome={p.data.nome} tamanho={40} />
+            <span><b>{p.data.nome}</b><span class="mono apagado">{[p.data.papel, `até ${p.data.saida}`].filter(Boolean).join(" · ")}</span></span>
+            {p.data.agora && <span class="agora">{p.data.agora}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>}
+
   <script>
 /* odômetro */
 (() => {
@@ -134,8 +153,14 @@ const numeros: [string, number, string][] = [
   .pessoas li { padding: 18px 14px 18px 0; border-bottom: 1px solid var(--regua); display: flex; gap: 16px; align-items: center; }
   .pessoas li > span:last-child { display: grid; gap: 4px; }
   .pessoas b { font: 600 22px/1.1 var(--f-display); }
+  /* ex-membros: mais discreto que Integrantes, com onde a pessoa está hoje */
+  .ex { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 4vw; border-top: 1px solid var(--forte); }
+  .ex li { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--regua); }
+  .ex li > span:nth-child(2) { display: grid; gap: 3px; }
+  .ex b { font: 600 18px/1.15 var(--f-display); }
+  .ex .agora { color: var(--sub); text-align: right; max-width: 22ch; font-size: 15px; line-height: 1.35; }
   @media (max-width: 860px) {
     .hero { grid-template-columns: auto 1fr; } .hero-arte { grid-column: 1 / -1; width: 86vw; order: -1; }
-    .numeros, .pessoas, .objetivos { grid-template-columns: 1fr 1fr; } .linha-tempo li { grid-template-columns: 1fr 2fr; } .linha-tempo p { grid-column: 2; }
+    .numeros, .pessoas, .objetivos { grid-template-columns: 1fr 1fr; } .ex { grid-template-columns: 1fr; } .ex li { grid-template-columns: auto 1fr; } .ex .agora { grid-column: 2; text-align: left; max-width: none; } .linha-tempo li { grid-template-columns: 1fr 2fr; } .linha-tempo p { grid-column: 2; }
   }
 </style>
