@@ -1,7 +1,6 @@
 {
   "estudos": {
-    "como": "",
-    "trilha": []
+    "como": "Reuniões pautadas pela discussão aberta de estudos próprios, pesquisas e busca por novas perspectivas nos estudos e desenvolvimento de projetos pessoais e do grupo."
   },
   "participe": {
     "intro": "Para entrar no LEARN, basta falar com alguém do grupo, pessoalmente ou pelos contatos no fim desta página.",
@@ -16,18 +15,16 @@
       },
       {
         "titulo": "Pesquisa",
-        "texto": "Ter contato com pesquisa: acompanhar o trabalho dos membros e conhecer quem pesquisa na área."
+        "texto": "Ter contato com pesquisa, acompanhando o trabalho dos membros e conhecendo quem pesquisa na área."
       }
-    ],
-    "passos": [],
-    "faq": []
+    ]
   },
   "gradiente": {
-    "sobre": "",
+    "sobre": "Newsletter mensal do LEARN pautada pela crítica, destrinchamento, explicação e reflexão sobre temas de Machine Learning e Inteligência Artificial.",
     "secoes": {
-      "panorama": "Os avanços da área comentados com olhar crítico por quem entende do assunto.",
-      "horizonte": "As pesquisas feitas dentro do LEARN e os avanços do próprio grupo.",
-      "fronteira": "Papers e avanços difíceis explicados de forma clara, para entender a ideia sem se perder no jargão.",
+      "panorama": "Aprendizado de máquina explicado de maneira compreensível por pessoas da área.",
+      "horizonte": "As pesquisas feitas dentro do LEARN e os avanços locais.",
+      "fronteira": "Papers e avanços explicados de forma clara, para entender a ideia sem se perder no jargão.",
       "perspectiva": "Opinião e senso crítico sobre os rumos da área, além de recomendações de livros, filmes e outras descobertas."
     }
   }
