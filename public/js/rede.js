@@ -14,7 +14,14 @@
     svg.innerHTML = ""; arestas = []; nos = []; s = 7;
     const { width: W, height: H } = svg.getBoundingClientRect();
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    const xs = camadas.map((_, i) => (.1 + .68 * i / U) * W);
+    // espaço das bordas: no celular as letras ficam junto da margem e os nomes das páginas cabem inteiros à direita
+    const estreito = W < 640, dx = estreito ? 14 : 24;
+    const medida = el("a", { class: "saida" }), tt = el("text", {}, medida);
+    const rotulo = Math.max(...camadas[U].map(([n]) => { tt.textContent = n; return tt.getComputedTextLength(); }));
+    medida.remove();
+    const esq = estreito ? 30 : .1 * W, dir = Math.max(estreito ? 0 : .22 * W, rotulo + dx + 6);
+    const xs = camadas.map((_, i) => esq + (W - esq - dir) * i / U);
+    const t = estreito ? .75 : 1; // nós menores no celular
     // cada camada ocupa uma altura proporcional ao número de nós: camadas estreitas ficam compactas no centro
     const maior = Math.max(...camadas.map(c => c.length));
     posSaida = null;
@@ -32,17 +39,17 @@
       const [x, y] = pos[i][j];
       if (i === 0) {
         const gg = el("g", { class: "entrada", "aria-hidden": "true" });
-        el("text", { x: x - 22, y: y + 9, "text-anchor": "end" }, gg).textContent = r;
-        nos.push({ i, j, n: el("rect", { x: x - 6, y: y - 6, width: 12, height: 12, class: "no" }, gg) });
+        el("text", { x: x - dx + 2, y: y + (estreito ? 6 : 9), "text-anchor": "end" }, gg).textContent = r;
+        nos.push({ i, j, n: el("rect", { x: x - 6 * t, y: y - 6 * t, width: 12 * t, height: 12 * t, class: "no" }, gg) });
       } else if (i === U) {
         const a = el("a", { href: r[1], class: "saida" });
-        nos.push({ i, j, n: el("rect", { x: x - 7, y: y - 7, width: 14, height: 14, class: "no" }, a) });
-        el("text", { x: x + 24, y: y + 8 }, a).textContent = r[0];
-        el("text", { x: x + 24, y: y + 28, class: "peso", "aria-hidden": "true" }, a).textContent = "p = 0.00";
+        nos.push({ i, j, n: el("rect", { x: x - 7 * t, y: y - 7 * t, width: 14 * t, height: 14 * t, class: "no" }, a) });
+        el("text", { x: x + dx, y: y + (estreito ? 5 : 8) }, a).textContent = r[0];
+        el("text", { x: x + dx, y: y + (estreito ? 21 : 28), class: "peso", "aria-hidden": "true" }, a).textContent = "p = 0.00";
         const on = (v) => () => retro(j, v);
         a.addEventListener("mouseenter", on(true)); a.addEventListener("focus", on(true));
         a.addEventListener("mouseleave", on(false)); a.addEventListener("blur", on(false));
-      } else nos.push({ i, j, n: el("rect", { x: x - 5, y: y - 5, width: 10, height: 10, class: "no", "aria-hidden": "true" }) });
+      } else nos.push({ i, j, n: el("rect", { x: x - 5 * t, y: y - 5 * t, width: 10 * t, height: 10 * t, class: "no", "aria-hidden": "true" }) });
     }));
   };
   const retro = (k, on) => {

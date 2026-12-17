@@ -94,4 +94,10 @@ const logo = escada.replace('role="img" aria-label="Gradiente"', 'aria-hidden="t
   .ed h2 { margin: 6px 0 0; font: 600 20px/1.15 var(--f-display); }
   .ed:hover h2 { color: var(--azul-texto); }
   @media (max-width: 860px) { .quatro, .estante { grid-template-columns: 1fr 1fr; gap: 24px 0; } }
+  /* celular: logo, símbolo e texto em sequência, sem disputar as mesmas linhas da grade */
+  @media (max-width: 860px) {
+    .escada, .simbolo, .abertura > .recuo { grid-row: auto !important; }
+    .simbolo { justify-self: end; width: clamp(110px, 34vw, 170px); margin: 20px 0 8px; }
+  }
+  @media (max-width: 560px) { .quatro { grid-template-columns: 1fr; gap: 18px 0; } .quatro div { padding-right: 0; } }
 </style>

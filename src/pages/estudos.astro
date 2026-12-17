@@ -21,7 +21,7 @@ let proximo = 0; // destaca o primeiro encontro que ainda não aconteceu
     <div class="terreno" id="terreno" role="img" aria-label="Superfície de erro em wireframe: uma bolinha desce pelo gradiente até um mínimo"></div>
     <div class="painel mono">
       <span>época <b id="ep">000</b></span><span>loss <b id="loss">0.0000</b></span><span>lr <b>0.03</b></span><span>momentum <b>0.90</b></span>
-      <span class="dica">clique na superfície para soltar outra →</span>
+      <span class="dica"><span class="com-mouse">clique</span><span class="com-toque">toque</span> na superfície para soltar outra bolinha</span>
     </div>
   </div>
 
@@ -140,4 +140,6 @@ let proximo = 0; // destaca o primeiro encontro que ainda não aconteceu
   @media (max-width: 860px) { .hero .esq, .terreno, .painel { grid-column: 1 / -1; grid-row: auto; } .painel { padding-left: 0; } .camadas { grid-template-columns: 1fr 1fr; gap: 24px 0; } .agenda .quem, .agenda .local { display: none; } }
   .quando { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--noite); }
   .quando span:last-child { color: var(--sub); }
+  .com-toque { display: none; }
+  @media (hover: none) { .com-mouse { display: none; } .com-toque { display: inline; } }
 </style>
