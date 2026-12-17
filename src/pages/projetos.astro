@@ -37,7 +37,7 @@ const pesquisas = (await getCollection("pesquisas")).sort((a, b) => b.data.ano -
   <section class="bloco" aria-labelledby="t-pesq">
     <div class="grade">
       <h2 class="sec c1-4" id="t-pesq" style="font-size:clamp(30px,3.6vw,52px)">Pesquisa dos membros</h2>
-      <p class="c4-6 recuo sub" style="margin:0;align-self:end">Iniciação científica, TCC, mestrado e artigos de quem faz parte da liga. Cada trabalho é de seus autores, que escolhem a imagem e o sólido do card.</p>
+      <p class="c4-6 recuo sub" style="margin:0;align-self:end">Iniciação científica, TCC, mestrado e artigos de quem faz parte do grupo.</p>
       {pesquisas.length === 0 && <p class="c1-6 sub" style="margin-top:32px">Ainda não há trabalhos aqui. Membros podem enviar o seu pelo <a class="seta-link" href={`${site.github}/issues/new?template=3-pesquisa.yml`}>formulário de pesquisa ↗</a>.</p>}
       <div class="mural pesq c1-6" style="margin-top:40px" hidden={pesquisas.length === 0}>
         {pesquisas.map((r, i) => (
