@@ -2,7 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import { getCollection, render } from "astro:content";
 import { u, dia, mes } from "../../lib/util";
-import { edicoesPorProjeto, etiqueta, nEdicoes } from "../../lib/projetos";
+import { edicoesPorProjeto, etiqueta, contagem } from "../../lib/projetos";
 
 export async function getStaticPaths() {
   const todos = (await getCollection("projetos")).sort((a, b) => a.data.ordem - b.data.ordem || (b.data.ano ?? 0) - (a.data.ano ?? 0));
@@ -41,7 +41,7 @@ const quando = (e: (typeof eds)[number]) => {
         {rec && <div><dt>formato</dt><dd>recorrente{d.ano && `, desde ${d.ano}`}</dd></div>}
         {!rec && d.ano && <div><dt>ano</dt><dd>{d.ano}</dd></div>}
         <div><dt>estado</dt><dd>{estado}</dd></div>
-        {rec && <div><dt>edições</dt><dd>{eds.length ? nEdicoes(eds.length) : "nenhuma registrada ainda"}</dd></div>}
+        {rec && <div><dt>edições</dt><dd>{eds.length ? contagem(eds) : "nenhuma registrada ainda"}</dd></div>}
         <div><dt>área</dt><dd>{d.area}</dd></div>
         {d.pessoas && <div><dt>pessoas</dt><dd>{d.pessoas}</dd></div>}
         {(d.codigo || d.relatorio) && (
@@ -74,6 +74,11 @@ const quando = (e: (typeof eds)[number]) => {
               <span class="mono">{quando(atual)}{atual.local && ` · ${atual.local}`}</span>
               {atual.resumo && <p>{atual.resumo}</p>}
               {atual.pessoas && <span class="sub">{atual.pessoas}</span>}
+              {atual.palestras && (
+                <ol class="palestras">
+                  {atual.palestras.map((t) => <li><span class="mono">{dia(t.data)} {mes(t.data)}</span><span><b>{t.nome}</b>{t.resumo && <span class="sub">{t.resumo}</span>}</span></li>)}
+                </ol>
+              )}
               {atual.link && <span class="mono seta-link">inscrição e detalhes ↗</span>}
             </a>
           )}
@@ -92,6 +97,16 @@ const quando = (e: (typeof eds)[number]) => {
                     <span>
                       <b>{e.link ? <a href={u(e.link)}>{e.nome}</a> : e.nome}</b>
                       {(e.resumo || e.pessoas || e.local) && <span class="sub">{[e.resumo, e.pessoas, e.local].filter(Boolean).join(" · ")}</span>}
+                      {e.palestras && (
+                        <ol class="palestras">
+                          {e.palestras.map((t) => (
+                            <li>
+                              <span class="mono sub">{dia(t.data)} {mes(t.data)}</span>
+                              <span><b>{t.link && t.link !== e.link ? <a href={u(t.link)}>{t.nome}</a> : t.nome}</b>{t.resumo && <span class="sub">{t.resumo}</span>}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
                     </span>
                     <span class="mono">{e.material && <a class="seta-link" href={u(e.material)}>material ↗</a>}</span>
                   </li>
@@ -121,6 +136,11 @@ const quando = (e: (typeof eds)[number]) => {
   .ficha dd { margin: 0; }
   .arte { aspect-ratio: 1; width: min(100%, 500px); justify-self: start; align-self: center; margin-left: -6%; }
   .texto { max-width: 62ch; }
+  /* palestras de uma edição feita de eventos (LEARN Talks) */
+  ol.palestras { list-style: none; margin: 14px 0 0; padding: 0; display: grid; border-top: 1px solid var(--linha); }
+  ol.palestras > li { display: grid; grid-template-columns: 72px 1fr; gap: 16px; align-items: baseline; padding: 10px 0; border-top: 0; border-bottom: 1px solid var(--linha); }
+  ol.palestras > li > span:last-child { display: grid; gap: 2px; }
+  ol.palestras b { display: inline; font: 600 16px/1.35 var(--f-texto, inherit); }
   .texto p, .texto li { font-size: 18px; line-height: 1.65; }
   .texto p { margin: 0 0 1.1em; }
   .texto img { max-width: 100%; height: auto; margin: 1.4em 0; }

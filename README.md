@@ -60,7 +60,7 @@ Eventos com data no futuro aparecem em "Próximos"; os que já passaram vão par
 
 Projetos **recorrentes** (Crash Course, LEARN Talks, Gradiente) têm um card só em Projetos; as edições ficam na página do projeto.
 Turmas do Crash Course vão na lista "Edições" do próprio projeto. Cada LEARN Talk é um evento com "Faz parte de um projeto
-recorrente?" = LEARN Talks, e aparece em Eventos e na página do projeto. Se a edição é próxima, está em curso ou já foi,
+recorrente?" = LEARN Talks, e aparece em Eventos e na página do projeto, onde as palestras de um mesmo ano formam uma edição. Se a edição é próxima, está em curso ou já foi,
 o site calcula pelas datas. Para um novo projeto recorrente com edições-evento, acrescente-o à lista desse campo em
 `.pages.yml` e em `.github/ISSUE_TEMPLATE/1-evento.yml`.
 
