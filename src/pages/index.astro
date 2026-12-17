@@ -22,15 +22,21 @@ const saidas = [["Sobre", "/sobre"], ["Estudos", "/estudos"], ["Eventos", "/even
     </div>
   </div>
 
-  {(encontro || evento || edicao) && <section class="bloco" style="padding-top:56px">
+  <section class="bloco" style="padding-top:56px">
     <div class="grade">
       <h2 class="sec c1-6" style="font-size:clamp(32px,4vw,56px)">Agora</h2>
       <div class="agora c1-6">
-        {encontro && (
+        {encontro ? (
           <a href={u("/estudos#agenda")}>
             <span class="mono apagado">próximo encontro · {ddmm(encontro.data.data)}</span>
             <h3>{encontro.data.tema}</h3>
             <span class="sub">{encontro.data.quem} · {encontro.data.local}</span>
+          </a>
+        ) : (
+          <a href={u("/estudos")}>
+            <span class="mono apagado">encontros semanais</span>
+            <h3>{site.encontros.quando}</h3>
+            <span class="sub">{site.encontros.onde}</span>
           </a>
         )}
         {evento && (
@@ -52,7 +58,7 @@ const saidas = [["Sobre", "/sobre"], ["Estudos", "/estudos"], ["Eventos", "/even
         )}
       </div>
     </div>
-  </section>}
+  </section>
   <script is:inline src={u("/js/rede.js")} defer></script>
 </Base>
 

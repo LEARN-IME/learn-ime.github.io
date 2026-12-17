@@ -58,7 +58,7 @@ const tituloCompleto = pagina === "inicio" ? titulo : `${titulo} · LEARN`;
         <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
         <li><a href={site.github}>GitHub ↗</a></li>
       </ul>
-      <ul class="mono">{site.endereco.map((l) => <li>{l}</li>)}</ul>
+      {site.locais.map((l) => <ul class="mono local"><li><b>{l.nome}</b></li>{l.linhas.map((x) => <li>{x}</li>)}</ul>)}
       <div class="base mono c1-6"><span>LEARN © {new Date().getFullYear()}</span><a href={site.github}>editar este site ↗</a></div>
     </div>
   </footer>

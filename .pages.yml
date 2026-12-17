@@ -57,7 +57,7 @@ content:
       - { name: data, label: Data, type: date, required: true, options: { format: yyyy-MM-dd } }
       - { name: tema, label: Tema, type: string, required: true }
       - { name: quem, label: Quem apresenta, type: string, required: true }
-      - { name: local, label: Local, type: string, required: true, default: "IME-USP" }
+      - { name: local, label: Local, type: string, required: true, default: "LabVision · CIAAM, InovaUSP" }
       - { name: material, label: Slides / notebook (link ou arquivo), type: string, description: "Pode ser um link (Drive, GitHub, Colab)." }
 
   # ---------------------------------------------------------------- pessoas e conquistas
@@ -293,4 +293,16 @@ content:
       - { name: github, label: GitHub (link), type: string }
       - { name: inscricao, label: Link do formulário de inscrição, type: string }
       - { name: membros, label: Número de membros (aparece em Sobre; 0 esconde), type: number }
-      - { name: endereco, label: Endereço (uma linha por item), type: string, list: true }
+      - name: encontros
+        label: Encontros semanais
+        type: object
+        fields:
+          - { name: quando, label: Quando, type: string, description: "Ex.: Toda sexta, às 14h" }
+          - { name: onde, label: Onde, type: string }
+      - name: locais
+        label: Endereços (rodapé)
+        type: object
+        list: true
+        fields:
+          - { name: nome, label: Nome do local, type: string, required: true }
+          - { name: linhas, label: Linhas do endereço, type: string, list: true }

@@ -6,9 +6,26 @@
   "github": "https://github.com/LEARN-IME/learn-ime.github.io",
   "inscricao": "",
   "membros": 0,
-  "endereco": [
-    "IME-USP",
-    "Rua do Matão, 1010",
-    "São Paulo, SP"
-  ]
+  "locais": [
+    {
+      "nome": "IME-USP",
+      "linhas": [
+        "Rua do Matão, 1010",
+        "Cidade Universitária",
+        "São Paulo, SP · 05508-090"
+      ]
+    },
+    {
+      "nome": "InovaUSP · CIAAM",
+      "linhas": [
+        "Av. Prof. Lúcio Martins Rodrigues, 370",
+        "Cidade Universitária",
+        "São Paulo, SP"
+      ]
+    }
+  ],
+  "encontros": {
+    "quando": "Toda sexta, às 14h",
+    "onde": "LabVision · CIAAM, InovaUSP"
+  }
 }

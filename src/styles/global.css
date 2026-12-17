@@ -166,6 +166,8 @@ body.claro .acao.cheia:hover { background: var(--azul-texto, var(--azul)); color
 .rod { border-top: 1px solid var(--regua); padding-block: 48px 28px; position: relative; z-index: 1; }
 .rod .g { margin: 0; font: 700 clamp(26px, 3vw, 42px)/1.02 var(--f-display); }
 .rod ul { list-style: none; margin: 0; padding: 0 0 0 14px; display: grid; gap: 6px; align-content: start; }
+.rod .local b { font-weight: 500; color: var(--fg); }
+.rod .local li:not(:first-child) { color: var(--sub); }
 .rod .base { display: flex; justify-content: space-between; margin-top: 48px; color: var(--apagado); }
 
 :focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
