@@ -109,10 +109,10 @@ body.claro .cab { background: color-mix(in srgb, var(--papel) 92%, transparent);
 /* ---------- títulos de página ---------- */
 .abertura { padding-block: clamp(56px, 9vw, 120px) clamp(40px, 5vw, 72px); }
 .titulo-pag { margin: 0; font: 700 clamp(52px, 9vw, 150px)/.88 var(--f-display); letter-spacing: -.02em; }
-/* quebra intencional: a linha de baixo recua pelo menos .6em e sempre termina depois da de cima (.3em além) */
-.titulo-pag { display: grid; width: fit-content; justify-items: start; }
+/* quebra intencional: a linha de baixo recua pelo menos .6em e sempre termina um pouco depois da de cima (.1em além) */
+.titulo-pag { display: grid; width: fit-content; justify-items: start; align-content: start; }
 .titulo-pag span { display: block; }
-.titulo-pag span:first-child { padding-right: .3em; }
+.titulo-pag span:first-child { padding-right: .1em; }
 .titulo-pag span + span { padding-left: .6em; justify-self: end; }
 .lede { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; max-width: 38ch; margin: 0; color: var(--sub); align-self: end; }
 
