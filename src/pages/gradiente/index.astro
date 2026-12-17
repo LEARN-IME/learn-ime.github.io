@@ -7,7 +7,8 @@ import escada from "../../assets/marca/gradiente-escada.svg?raw";
 import simbolo from "../../assets/marca/gradiente-simbolo.svg?raw";
 import { u, n2, mes, SECOES } from "../../lib/util";
 import textos from "../../data/textos.json";
-const T = textos.gradiente as { sobre: string; secoes: Record<string, string> };
+const bruto = textos.gradiente as { sobre?: string; secoes?: Record<string, string> };
+const T = { sobre: bruto.sobre ?? "", secoes: bruto.secoes ?? {} }; // o Pages CMS pode apagar campos vazios ao salvar
 
 const edicoes = (await getCollection("edicoes")).sort((a, b) => b.data.numero - a.data.numero);
 const anos = [...new Set(edicoes.map((e) => e.data.data.getUTCFullYear()))];
