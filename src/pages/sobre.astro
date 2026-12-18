@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import Avatar from "../components/Avatar.astro";
 import { getCollection } from "astro:content";
 import site from "../data/site.json";
+import { u, CORES_LEARN } from "../lib/util";
 
 // linha do tempo do mais antigo para o mais recente, pelo número no começo do campo "ano"
 // (aceita "2022" ou "2022 · 2º semestre"); no mesmo ano, vale a ordem do arquivo
@@ -36,6 +37,16 @@ const numeros: [string, number, string][] = [
   ["pesquisas", (await getCollection("pesquisas")).length, ""],
   ["edições", (await getCollection("edicoes")).length, ""],
 ].filter(([, n]) => Number(n) > 0) as [string, number, string][]; // números zerados não aparecem
+// animação do topo: o sólido de cada projeto (na ordem da página Projetos, com a cor do card) e de cada pesquisa
+// passos da difusão: (ex-membros + membros) × projetos × 10
+const passos = (exMembros.length + (Number(site.membros) || 0)) * (await getCollection("projetos")).length * 10;
+const curto = (t: string) => (t.length > 34 ? t.slice(0, 32).trimEnd() + "…" : t);
+const itensArte = [
+  ...(await getCollection("projetos")).sort((a, b) => a.data.ordem - b.data.ordem || (b.data.ano ?? 0) - (a.data.ano ?? 0))
+    .map((p, i) => ({ nome: p.data.nome, solido: p.data.solido, cor: CORES_LEARN[i % CORES_LEARN.length] })),
+  ...(await getCollection("pesquisas")).sort((a, b) => b.data.ano - a.data.ano)
+    .map((p) => ({ nome: curto(p.data.titulo), solido: p.data.solido, cor: "var(--l-bebe)" })),
+];
 ---
 <Base titulo="Sobre" pagina="sobre" tema="escuro">
 
@@ -45,11 +56,15 @@ const numeros: [string, number, string][] = [
       <span class="mono apagado">Sobre o grupo</span>
       <h1>Um lugar para aprender Machine Learning em rede.</h1>
       <p class="sub" style="margin:0">O LEARN foi criado para reunir estudantes interessados em Machine Learning e Redes Neurais, promovendo um ambiente de troca, aprendizado e colaboração acadêmica.</p>
+      <dl class="valores" aria-label="Valores">
+        <div><dt>Liberdade pessoal</dt><dd>cada pessoa escolhe o que estudar, em que projeto entrar e quanto tempo dedicar ao grupo.</dd></div>
+        <div><dt>Proatividade</dt><dd>quem tem uma ideia de estudo, projeto ou evento é incentivado a propor e tocar a ideia adiante.</dd></div>
+      </dl>
     </div>
-    <div class="hero-arte" aria-hidden="true">
-      <div data-ascii data-cols="44" data-rows="24"></div>
-      <div data-solido="octaedro" data-cor="var(--papel)" data-traco="1.6" data-vel=".7"></div>
-    </div>
+    <figure class="hero-arte">
+      <div class="arte" id="arte" data-numeros={JSON.stringify(Object.fromEntries(numeros.map(([r, n]) => [r, n])))} data-itens={JSON.stringify(itensArte)} data-passos={passos} role="img" aria-label={`Modelo de difusão: pontos saem do ruído e formam, um depois do outro, os sólidos dos projetos e pesquisas do grupo (${itensArte.map((i) => i.solido).join(", ")})`}></div>
+      <figcaption class="hp-painel mono" id="arte-painel" aria-hidden="true"></figcaption>
+    </figure>
   </div>
 
   <section class="bloco" id="objetivos">
@@ -122,17 +137,37 @@ const numeros: [string, number, string][] = [
 })();
 
   </script>
+  <script is:inline src={u("/js/difusao.js")} defer></script>
 </Base>
 
 <style is:global>
-  .hero { position: relative; z-index: 1; display: grid; grid-template-columns: auto 1fr 1fr; gap: 0 4vw; padding: 40px var(--margem) 64px; min-height: min(78svh, 720px); overflow: hidden; }
-  .vertical { writing-mode: vertical-rl; transform: rotate(180deg); margin: 0; font: 700 clamp(110px, 19vh, 220px)/.8 var(--f-display); align-self: end; }
+  .hero { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, .8fr) minmax(0, 1.4fr); gap: 0 4vw; padding: 40px var(--margem) 64px; min-height: min(78svh, 720px); overflow: hidden; }
+  .vertical { writing-mode: vertical-rl; transform: rotate(180deg); margin: 0; font: 700 clamp(110px, 19vh, 220px)/.8 var(--f-display); align-self: start; margin-top: 16px; } /* encostada no topo, com folga */
   .hero-texto { align-self: center; max-width: 34ch; }
   .hero-texto h1 { margin: 0 0 18px; font: 700 clamp(30px, 3vw, 44px)/1.06 var(--f-display); }
-  .hero-arte { position: relative; align-self: center; justify-self: center; width: min(36vw, 520px); aspect-ratio: 1; }
-  .hero-arte [data-ascii] { position: absolute; inset: 8% 0 0 12%; color: var(--azul); }
-  .hero-arte [data-ascii] pre { margin: 0; font: 600 clamp(8px, .9vw, 13px)/1.12 var(--f-mono); letter-spacing: .08em; }
-  .hero-arte [data-solido] { position: absolute; inset: 0 22% 22% 0; }
+  .hero-arte { align-self: center; width: 100%; max-width: 820px; margin: 0; display: grid; gap: 16px; }
+  .arte { aspect-ratio: 4 / 3; cursor: crosshair; touch-action: pan-y; user-select: none; }
+  .arte canvas { display: block; }
+  /* painel em grade fixa: o nome do item gerado corta com "…" e nada muda de linha conforme o texto */
+  /* painel em três linhas fixas (números e estado / item gerado / dica): nada pula de linha conforme o texto */
+  .hero-arte .hp-painel { grid-column: auto; grid-row: auto; padding-left: 0; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); gap: 6px 28px; } /* .hp-painel global usa colunas da página */
+  .hero-arte .df-item { grid-row: 2; grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero-arte .est { grid-row: 1; grid-column: 3; }
+  .hero-arte .hp-painel .dica { grid-row: 3; grid-column: 1 / -1; margin-left: 0; }
+  /* telas médias: texto em cima (valores ao lado do parágrafo), arte larga embaixo */
+  @media (min-width: 861px) and (max-width: 1240px) {
+    .hero { grid-template-columns: auto minmax(0, 1fr); min-height: 0; }
+    .vertical { grid-row: 1 / span 2; }
+    .hero-texto { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4vw; }
+    .hero-texto > :not(.valores) { grid-column: 1; }
+    .hero-texto .valores { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin-top: 0; }
+    .hero-arte { grid-column: 2; max-width: none; margin-top: 48px; }
+    .arte { aspect-ratio: 16 / 9; }
+  }
+  .valores { margin: 32px 0 0; border-top: 1px solid var(--forte); }
+  .valores div { padding: 14px 0; border-bottom: 1px solid var(--regua); display: grid; gap: 4px; }
+  .valores dt { font: 600 clamp(20px, 1.8vw, 26px)/1.1 var(--f-display); color: var(--azul-claro); }
+  .valores dd { margin: 0; color: var(--sub); }
 
   .numeros { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--forte); margin-top: 48px; }
   .numeros div { padding: 16px 14px 0 0; }
@@ -164,7 +199,7 @@ const numeros: [string, number, string][] = [
   .ex b { font: 600 18px/1.15 var(--f-display); }
   .ex .agora { color: var(--sub); text-align: right; max-width: 22ch; font-size: 15px; line-height: 1.35; }
   @media (max-width: 860px) {
-    .hero { grid-template-columns: auto 1fr; } .hero-arte { grid-column: 1 / -1; width: 86vw; order: -1; }
+    .hero { grid-template-columns: auto 1fr; } .hero-arte { grid-column: 1 / -1; margin-top: 40px; }
     .numeros, .pessoas, .objetivos { grid-template-columns: 1fr 1fr; } .ex { grid-template-columns: 1fr; } .ex li { grid-template-columns: auto 1fr; } .ex .agora { grid-column: 2; text-align: left; max-width: none; } .linha-tempo li { grid-template-columns: 1fr 2fr; } .linha-tempo p { grid-column: 2; }
   }
 </style>
