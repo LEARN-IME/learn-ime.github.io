@@ -11,7 +11,7 @@
   const el = (tag, at, pai = svg) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); pai.appendChild(e); return e; };
   let arestas = [], nos = [], posSaida = null;
   const montar = () => {
-    svg.innerHTML = ""; arestas = []; nos = []; s = 7;
+    svg.innerHTML = ""; arestas = []; nos = []; s = 7; cargas.length = 0;
     const { width: W, height: H } = svg.getBoundingClientRect();
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     // espaço das bordas: no celular as letras ficam junto da margem e os nomes das páginas cabem inteiros à direita
@@ -51,7 +51,7 @@
         nos.push({ i, j, n: el("rect", { x: x - 7 * t, y: y - 7 * t, width: 14 * t, height: 14 * t, class: "no" }, a) });
         el("text", { x: x + dx, y: y + (estreito ? 5 : 8) }, a).textContent = r[0];
         el("text", { x: x + dx, y: y + (estreito ? 21 : 28), class: "peso", "aria-hidden": "true" }, a).textContent = "p = 0.00";
-        const on = (v) => () => retro(j, v);
+        const on = (v) => () => { retro(j, v); alvo = v ? j : -1; };
         a.addEventListener("mouseenter", on(true)); a.addEventListener("focus", on(true));
         a.addEventListener("mouseleave", on(false)); a.addEventListener("blur", on(false));
       } else nos.push({ i, j, n: el("rect", { x: x - 5 * t, y: y - 5 * t, width: 10 * t, height: 10 * t, class: "no", "aria-hidden": "true" }) });
@@ -62,23 +62,45 @@
     for (let i = U - 1; i >= 0; i--) arestas.filter(e => e.i === i && alvo.has(`${i + 1}:${e.k}`)).forEach(e => { e.ln.classList.toggle("ativa", on); alvo.add(`${i}:${e.j}`); });
     nos.forEach(o => o.n.classList.toggle("aceso", on && alvo.has(`${o.i}:${o.j}`)));
   };
-  const pulsos = [];
+  /* cargas contínuas que se multiplicam: cada carga percorre um trecho; ao chegar, o nó acende e dali saem uma ou
+     duas cargas novas para a camada seguinte, até acender uma página na saída. Com o mouse (ou o foco do teclado)
+     numa página, a maioria das cargas que chegam à última camada segue para ela. */
+  const TRECHO = 1100, MAX = 48, cargas = [];
+  let alvo = -1;
+  const acender = (x) => { x.classList.add("carga"); setTimeout(() => x.classList.remove("carga"), 450); };
+  const noDe = (i, j) => nos.find(o => o.i === i && o.j === j);
+  const viva = (e, d) => { e.vivas = (e.vivas || 0) + d; e.ln.classList.toggle("viva", e.vivas > 0); };
+  const soltar = (i, j, t0) => {
+    if (cargas.length >= MAX) return;
+    const n = camadas[i + 1].length;
+    const k = i + 1 === U && alvo >= 0 && Math.random() < .85 ? alvo : (Math.random() * n) | 0;
+    const e = arestas.find(a => a.i === i && a.j === j && a.k === k);
+    if (!e) return;
+    viva(e, 1);
+    cargas.push({ e, t0, el: el("rect", { width: 6, height: 6, class: "pulso", "aria-hidden": "true" }) });
+  };
   const disparar = () => {
-    let ativos = new Set([`0:${(Math.random() * 5) | 0}`, `0:${(Math.random() * 5) | 0}`]);
-    for (let i = 0; i < U; i++) {
-      const prox = new Set();
-      arestas.filter(e => e.i === i && ativos.has(`${i}:${e.j}`) && Math.random() < .4).forEach(e => { pulsos.push({ e, t0: performance.now() + i * 700 }); prox.add(`${i + 1}:${e.k}`); });
-      ativos = prox;
-    }
+    if (!arestas.length) return;
+    const j = (Math.random() * camadas[0].length) | 0, t0 = performance.now();
+    const o = noDe(0, j); o && acender(o.n);
+    soltar(0, j, t0);
+    if (Math.random() < .35) soltar(0, j, t0);
   };
   const loop = (t) => {
-    for (let q = pulsos.length - 1; q >= 0; q--) {
-      const p = pulsos[q], f = (t - p.t0) / 700;
-      if (!p.c && f >= 0) p.c = el("rect", { width: 6, height: 6, class: "pulso", "aria-hidden": "true" });
-      if (p.c) { const k = Math.min(1, f); p.c.setAttribute("x", p.e.a[0] + (p.e.b[0] - p.e.a[0]) * k - 3); p.c.setAttribute("y", p.e.a[1] + (p.e.b[1] - p.e.a[1]) * k - 3); }
+    for (let q = cargas.length - 1; q >= 0; q--) {
+      const c = cargas[q], e = c.e, f = Math.max(0, (t - c.t0) / TRECHO);
       if (f >= 1) {
-        p.c && p.c.remove(); pulsos.splice(q, 1);
+        c.el.remove(); viva(e, -1); cargas.splice(q, 1);
+        const o = noDe(e.i + 1, e.k); o && acender(o.n);
+        if (e.i + 1 === U) { const a = svg.querySelectorAll(".saida")[e.k]; a && acender(a); continue; }
+        // a carga se multiplica: segue por um trecho e, às vezes, por mais um
+        const t0 = c.t0 + TRECHO;
+        soltar(e.i + 1, e.k, t0);
+        if (Math.random() < .45) soltar(e.i + 1, e.k, t0);
+        continue;
       }
+      c.el.setAttribute("x", e.a[0] + (e.b[0] - e.a[0]) * f - 3);
+      c.el.setAttribute("y", e.a[1] + (e.b[1] - e.a[1]) * f - 3);
     }
     requestAnimationFrame(loop);
   };
@@ -118,6 +140,6 @@
   requestAnimationFrame(probs);
   let montarT; addEventListener("resize", () => { clearTimeout(montarT); montarT = setTimeout(montar, 150); });
   // os nomes das páginas são medidos para caber na tela: refaz a rede quando a fonte do site terminar de carregar
-  if (document.fonts) document.fonts.ready.then(() => montar());
-  if (!reduz) { disparar(); setInterval(disparar, 1400); requestAnimationFrame(loop); }
+  if (document.fonts) document.fonts.ready.then(() => { montar(); if (!reduz) disparar(); });
+  if (!reduz) { disparar(); setInterval(disparar, 650); requestAnimationFrame(loop); }
 })();
