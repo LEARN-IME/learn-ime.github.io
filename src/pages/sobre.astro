@@ -86,7 +86,7 @@ const numeros: [string, number, string][] = [
     <div class="grade">
       <h2 class="sec c1-4" style="margin-bottom:48px">Integrantes</h2>
       <ul class="pessoas c1-6">
-        {pessoas.map((p) => <li><Avatar foto={p.data.foto} nome={p.data.nome} tamanho={52} /><span><b>{p.data.nome}</b>{p.data.papel && <span class="mono apagado">{p.data.papel}</span>}</span></li>)}
+        {pessoas.map((p) => <li><Avatar foto={p.data.foto} nome={p.data.nome} tamanho={52} /><span><b>{p.data.nome}</b>{(p.data.papel || p.data.entrada) && <span class="mono apagado">{[p.data.papel, p.data.entrada && `desde ${p.data.entrada}`].filter(Boolean).join(" · ")}</span>}</span></li>)}
       </ul>
     </div>
   </section>}
@@ -99,7 +99,7 @@ const numeros: [string, number, string][] = [
         {exMembros.map((p) => (
           <li>
             <Avatar foto={p.data.foto} nome={p.data.nome} tamanho={40} />
-            <span><b>{p.data.nome}</b><span class="mono apagado">{[p.data.papel, `até ${p.data.saida}`].filter(Boolean).join(" · ")}</span></span>
+            <span><b>{p.data.nome}</b><span class="mono apagado">{[p.data.papel, p.data.entrada ? `${p.data.entrada}–${p.data.saida}` : `até ${p.data.saida}`].filter(Boolean).join(" · ")}</span></span>
             {p.data.agora && <span class="agora">{p.data.agora}</span>}
           </li>
         ))}

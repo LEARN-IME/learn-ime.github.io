@@ -1,7 +1,7 @@
 // Converte uma issue criada pelos formulários (.github/ISSUE_TEMPLATE) em um arquivo de conteúdo.
 // Roda no GitHub Actions quando alguém aplica a etiqueta "aprovado". Sem dependências.
 // O corpo da issue é texto de terceiros: aqui ele só é lido como dado e escrito como YAML entre aspas.
-import { readFileSync, writeFileSync, mkdirSync, appendFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, appendFileSync } from "node:fs";
 import { extname } from "node:path";
 
 const evento = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
@@ -62,7 +62,19 @@ if (etiquetas.includes("evento")) {
 } else if (etiquetas.includes("conquista")) {
   const ano = inteiro(c("Ano"), "Ano");
   const base = `${ano}-${slug(c("Conquista"))}`;
-  const fm = { titulo: c("Conquista"), quem: c("Quem"), ano, categoria: c("Categoria"), detalhe: c("Detalhe (uma linha)"), link: c("Link"), foto: await imagem(c("Foto"), "conquistas", base) };
+  // pesquisa ligada: procura pelo título entre os arquivos de src/content/pesquisas
+  let pesquisa = "";
+  const tituloP = c("Pesquisa ligada (opcional)");
+  if (tituloP) {
+    const dir = "src/content/pesquisas";
+    const achada = readdirSync(dir).filter((f) => f.endsWith(".md")).find((f) => {
+      const t = readFileSync(`${dir}/${f}`, "utf8").match(/^titulo:\s*["']?(.*?)["']?\s*$/m)?.[1] ?? "";
+      return slug(t) === slug(tituloP);
+    });
+    if (achada) pesquisa = achada.replace(/\.md$/, "");
+    else console.warn(`Pesquisa "${tituloP}" não encontrada; o campo fica vazio para escolher no painel.`);
+  }
+  const fm = { titulo: c("Conquista"), quem: c("Quem"), ano, categoria: c("Categoria"), detalhe: c("Detalhe (uma linha)"), link: c("Link"), pesquisa, foto: await imagem(c("Foto"), "conquistas", base) };
   caminho = `src/content/conquistas/${base}.md`;
   conteudo = `---\n${yaml(fm)}\n---\n`;
   titulo = `Conquista: ${fm.titulo}`;
@@ -85,7 +97,8 @@ if (etiquetas.includes("evento")) {
   const ids = new Set([...atual.matchAll(/^\s*-?\s*id:\s*["']?([^"'\s#]+)/gm)].map((m) => m[1]));
   let id = slug(c("Nome"));
   if (ids.has(id)) id = `${id}-${num}`;
-  const fm = { id, nome: c("Nome"), papel: c("Curso ou área (opcional)"), foto: await imagem(c("Foto"), "pessoas", id) };
+  const entrada = c("Ano em que entrou (opcional)").match(/\d{4}/)?.[0];
+  const fm = { id, nome: c("Nome"), papel: c("Curso ou área (opcional)"), ...(entrada ? { entrada: Number(entrada) } : {}), foto: await imagem(c("Foto"), "pessoas", id) };
   const item = yaml(fm).split("\n").map((l, i) => (i ? "  " : "- ") + l).join("\n");
   // o arquivo começa como "[]" (lista vazia em uma linha): troca por lista em blocos
   const base = atual.replace(/^\[\]\s*$/m, "").replace(/\s*$/, "\n");

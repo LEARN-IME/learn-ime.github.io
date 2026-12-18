@@ -6,16 +6,26 @@ import { edicoesPorProjeto, etiqueta, contagem } from "../lib/projetos";
 
 const projetos = (await getCollection("projetos")).sort((a, b) => a.data.ordem - b.data.ordem || (b.data.ano ?? 0) - (a.data.ano ?? 0));
 const eds = await edicoesPorProjeto();
+// para o espaço latente do topo: cada projeto vira um aglomerado de pontos, na cor do seu card
+const grupos = projetos.slice(0, 6).map((p, i) => ({ nome: p.data.nome, href: u(p.data.pagina || `/projetos/${p.id}`), cor: CORES_LEARN[i % CORES_LEARN.length] }));
+const mCols = Math.min(Math.max(projetos.length, 1), 4);
 ---
 <Base titulo="Projetos" pagina="projetos" tema="escuro">
-  <div class="grade abertura">
-    <h1 class="titulo-pag c1-4">Projetos</h1>
-    <p class="lede c4-6 recuo">O que o grupo constrói junto: séries que voltam todo semestre e projetos feitos uma vez.</p>
+  <div class="grade hp">
+    <div class="hp-esq">
+      <h1 class="titulo-pag">Projetos</h1>
+      <p class="lede">O que o grupo constrói junto: séries que voltam todo semestre e projetos feitos uma vez.</p>
+    </div>
+    <div class="hp-arte latente" id="latente" data-grupos={JSON.stringify(grupos)} role="img" aria-label={`Espaço latente: pontos se agrupam por k-means em ${grupos.length} aglomerados, um para cada projeto`}></div>
+    <div class="hp-painel mono" aria-hidden="true">
+      <span>k <b>{grupos.length}</b></span><span>iteração <b id="it">00</b></span><span>inércia <b id="in">0.000</b></span><span id="est" class="est">agrupando…</span>
+      <span class="dica"><span class="com-mouse">clique</span><span class="com-toque">toque</span> no gráfico para sortear outros pontos</span>
+    </div>
   </div>
 
   <section class="bloco" style="padding-top:0;border-top:0" aria-label="Projetos do grupo">
     <div class="grade">
-      <div class="mural c1-6">
+      <div class="mural c1-6" style={`--m:${mCols}`}>
         {projetos.map((p, i) => (
           <a class="proj" href={u(p.data.pagina || `/projetos/${p.id}`)}>
             {(() => { const lista = eds.get(p.id) ?? []; const t = etiqueta(p, lista); const rec = p.data.tipo === "recorrente"; return (<>
@@ -34,4 +44,103 @@ const eds = await edicoesPorProjeto();
       <p class="c1-6 sub" style="margin:0">Iniciação científica, TCC, mestrado e artigos dos membros ficam em <a class="seta-link" href={u("/pesquisa")}>Pesquisa →</a></p>
     </div>
   </section>
+  <script>
+/* k-means sobre pontos sorteados em torno de um centro por projeto.
+   O algoritmo roda inteiro antes, e a animação só reproduz as iterações gravadas. */
+(() => {
+  const el = document.getElementById("latente");
+  if (!el) return;
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const G: { nome: string; href: string; cor: string }[] = JSON.parse(el.dataset.grupos || "[]");
+  const k = G.length; if (!k) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "-1.3 -1 2.6 2"); svg.setAttribute("aria-hidden", "true");
+  el.appendChild(svg);
+  const rotulos = document.createElement("div"); rotulos.className = "rotulos"; el.appendChild(rotulos);
+  const it = document.getElementById("it")!, ine = document.getElementById("in")!, est = document.getElementById("est")!;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const d2 = (a: number[], b: number[]) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+  let vez = 0, timers: number[] = [];
+
+  function sorteia() {
+    // centros dos projetos espalhados num anel, girado ao acaso
+    const g0 = Math.random() * Math.PI * 2;
+    const centros = G.map((_, i) => { const t = g0 + (i / k) * Math.PI * 2; const r = k === 1 ? 0 : 0.62; return [Math.cos(t) * r * 1.25, Math.sin(t) * r]; });
+    const pts: { p: number[]; g: number }[] = [];
+    centros.forEach((c, g) => { for (let j = 0; j < 34; j++) pts.push({ p: [c[0] + gauss() * 0.17, c[1] + gauss() * 0.15], g }); });
+    // k-means com início ao acaso (Forgy), gravando cada passo; refaz se não separar os projetos
+    for (let tent = 0; tent < 30; tent++) {
+      let C = Array.from({ length: k }, () => [...pts[(Math.random() * pts.length) | 0].p]);
+      const passos: { C: number[][]; A: number[]; J: number }[] = [];
+      let A: number[] = [];
+      for (let n = 0; n < 20; n++) {
+        const novo = pts.map(({ p }) => C.reduce((m, c, i) => (d2(p, c) < d2(p, C[m]) ? i : m), 0));
+        const J = pts.reduce((s, { p }, i) => s + d2(p, C[novo[i]]), 0);
+        passos.push({ C: C.map((c) => [...c]), A: novo, J });
+        if (A.length && novo.every((a, i) => a === A[i])) break;
+        A = novo;
+        C = C.map((c, i) => { const m = pts.filter((_, j) => A[j] === i); return m.length ? [m.reduce((s, q) => s + q.p[0], 0) / m.length, m.reduce((s, q) => s + q.p[1], 0) / m.length] : c; });
+      }
+      // cada centróide final ganha o projeto cujo centro está mais perto; precisa ser um para um
+      const fim = passos[passos.length - 1].C;
+      const dono = fim.map((c) => centros.reduce((m, q, i) => (d2(c, q) < d2(c, centros[m]) ? i : m), 0));
+      if (new Set(dono).size === k) return { pts, passos, dono };
+    }
+    return null;
+  }
+
+  function roda() {
+    const v = ++vez; timers.forEach(clearTimeout); timers = [];
+    svg.replaceChildren(); rotulos.replaceChildren();
+    const r = sorteia(); if (!r) return;
+    const { pts, passos, dono } = r;
+    const mk = (t: string, a: Record<string, string | number>) => { const e = document.createElementNS(NS, t); for (const x in a) e.setAttribute(x, String(a[x])); svg.appendChild(e); return e; };
+    const bolas = pts.map(({ p }) => mk("circle", { cx: p[0].toFixed(3), cy: p[1].toFixed(3), r: 0.017, class: "pt" }));
+    const cruz = passos[0].C.map((_, i) => {
+      const g = document.createElementNS(NS, "g"); g.setAttribute("class", "cen"); g.style.setProperty("--c", G[dono[i]].cor);
+      g.innerHTML = `<line x1="-.07" y1="0" x2=".07" y2="0"/><line x1="0" y1="-.07" x2="0" y2=".07"/><rect x="-.025" y="-.025" width=".05" height=".05"/>`;
+      svg.appendChild(g); return g;
+    });
+    const mostra = (n: number) => {
+      if (v !== vez) return;
+      const { C, A, J } = passos[n];
+      bolas.forEach((b, i) => { (b as SVGElement).style.fill = G[dono[A[i]]].cor; b.classList.add("on"); });
+      cruz.forEach((c, i) => { c.style.transform = `translate(${C[i][0]}px, ${C[i][1]}px)`; });
+      it.textContent = String(n).padStart(2, "0"); ine.textContent = J.toFixed(3);
+      if (n === passos.length - 1) {
+        est.textContent = "convergiu";
+        C.forEach((c, i) => {
+          const a = document.createElement("a"); a.href = G[dono[i]].href; a.textContent = G[dono[i]].nome;
+          a.style.left = ((c[0] + 1.3) / 2.6 * 100) + "%"; a.style.top = ((c[1] + 1) / 2 * 100) + "%";
+          rotulos.appendChild(a);
+        });
+      } else est.textContent = "agrupando…";
+    };
+    if (reduz) { mostra(passos.length - 1); return; }
+    passos.forEach((_, n) => timers.push(window.setTimeout(() => mostra(n), 500 + n * 750)));
+  }
+  el.addEventListener("click", (e) => { if (!(e.target as HTMLElement).closest("a")) roda(); });
+  roda();
+})();
+  </script>
 </Base>
+
+<style is:global>
+  .latente { cursor: crosshair; aspect-ratio: 13 / 10; }
+  .latente svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .latente .pt { fill: #3a5a8c; opacity: .55; transition: fill .35s, opacity .35s; }
+  .latente .pt.on { opacity: .95; }
+  .latente .cen { transition: transform .6s cubic-bezier(.16,1,.3,1); }
+  .latente .cen line { stroke: var(--c); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .latente .cen rect { fill: var(--noite); stroke: var(--c); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .latente .rotulos a { position: absolute; transform: translate(14px, -50%); font: 600 clamp(15px, 1.3vw, 19px)/1 var(--f-display); text-decoration: none; color: var(--papel); background: var(--noite); padding: 4px 6px; white-space: nowrap; animation: surge .4s cubic-bezier(.16,1,.3,1) both; }
+  .latente .rotulos a:hover { color: var(--azul-claro); }
+  .latente .rotulos a::after { content: " →"; color: var(--azul-claro); }
+  @keyframes surge { from { opacity: 0; transform: translate(6px, -50%); } }
+
+  .mural { grid-template-columns: repeat(var(--m, 4), 1fr); }
+  .mural .proj { min-height: 440px; }
+  @media (max-width: 1100px) and (min-width: 861px) { .mural { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 860px) { .mural { grid-template-columns: 1fr; } .mural .proj { min-height: 320px; } }
+</style>

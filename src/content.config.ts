@@ -27,11 +27,14 @@ const conquistas = defineCollection({
     titulo: z.string(),
     quem: z.string(),
     ano: z.number().int(),
-    categoria: z.enum(["Competição", "Publicação", "Bolsa", "Prêmio", "Carreira"]),
+    categoria: z.enum(["Competição", "Publicação", "Congresso", "Bolsa", "Prêmio", "Carreira"]),
     detalhe: z.string().optional(),
     foto: z.string().optional(),
     link: z.string().optional(),
     destaque: z.boolean().default(false),
+    // pesquisa ligada (opcional): o nome do arquivo em src/content/pesquisas. O Pages CMS grava o caminho
+    // inteiro (src/content/pesquisas/2025-x.md); src/lib/pesquisas.ts aceita as duas formas.
+    pesquisa: z.string().optional(),
   }),
 });
 
@@ -115,6 +118,7 @@ const pessoas = defineCollection({
     nome: z.string(),
     papel: z.string().optional(),
     foto: z.string().optional(),
+    entrada: z.coerce.number().int().optional(), // ano em que entrou no grupo (opcional)
     // preenchido = ex-membro: aparece em "Ex-membros", não em "Integrantes"
     saida: z.coerce.number().int().optional(),
     agora: z.string().optional(), // onde a pessoa está hoje (opcional, só para ex-membros)

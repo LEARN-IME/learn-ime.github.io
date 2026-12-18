@@ -13,6 +13,9 @@ body:
   - type: input
     id: papel
     attributes: { label: Curso ou área (opcional), description: "Uma linha curta embaixo do nome.", placeholder: "ex.: Ciência da Computação, 2024" }
+  - type: input
+    id: entrada
+    attributes: { label: Ano em que entrou (opcional), placeholder: "ex.: 2025" }
   - type: textarea
     id: foto
     attributes:

@@ -19,7 +19,7 @@ body:
     id: categoria
     attributes:
       label: Categoria
-      options: [Competição, Publicação, Bolsa, Prêmio, Carreira]
+      options: [Competição, Publicação, Congresso, Bolsa, Prêmio, Carreira]
     validations: { required: true }
   - type: input
     id: detalhe
@@ -27,6 +27,9 @@ body:
   - type: input
     id: link
     attributes: { label: Link }
+  - type: input
+    id: pesquisa
+    attributes: { label: Pesquisa ligada (opcional), description: "Se a conquista vem de um trabalho que está na página Pesquisa, escreva o título dele. A conquista aparece no card da pesquisa." }
   - type: textarea
     id: foto
     attributes: { label: Foto, description: "Arraste uma imagem para cá (opcional)." }

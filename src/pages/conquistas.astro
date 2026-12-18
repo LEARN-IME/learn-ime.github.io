@@ -4,47 +4,204 @@ import Retrato from "../components/Retrato.astro";
 import { getCollection } from "astro:content";
 import { u } from "../lib/util";
 import site from "../data/site.json";
+import { idPesquisa } from "../lib/pesquisas";
 
 const todas = (await getCollection("conquistas")).sort((a, b) => b.data.ano - a.data.ano);
+// pesquisa ligada (opcional): título e endereço do card dela na página Pesquisa
+const pesqs = new Map((await getCollection("pesquisas")).map((p) => [p.id, p.data.titulo]));
+const ligada = (c: (typeof todas)[number]) => { const id = idPesquisa(c.data.pesquisa); return id && pesqs.has(id) ? { titulo: pesqs.get(id)!, href: u(`/pesquisa#${id}`) } : undefined; };
+const destino = (c: (typeof todas)[number]) => u(c.data.link || ligada(c)?.href || "/conquistas");
 const d = todas.find((c) => c.data.destaque) ?? todas[0];
 const resto = todas.filter((c) => c !== d);
 const cats = ["todas", ...new Set(todas.map((c) => c.data.categoria))];
+const formulario = `${site.github}/issues/new?template=2-conquista.yml`;
+// conquistas que acendem folhas na floresta do topo
+// da mais antiga para a mais nova: cada uma vira uma folha da floresta
+const nos = [...todas].sort((a, b) => a.data.ano - b.data.ano || a.data.titulo.localeCompare(b.data.titulo, "pt-BR")).map((c) => ({ t: c.data.titulo, q: c.data.quem, a: c.data.ano, c: c.data.categoria, l: c.data.link || ligada(c) ? destino(c) : "", p: ligada(c)?.titulo ?? "" }));
 ---
 <Base titulo="Conquistas" pagina="conquistas" tema="claro">
-  <div class="grade abertura">
-    <h1 class="titulo-pag c1-4">Hall da Fama</h1>
-    <div class="c4-6 recuo" style="align-self:end">
+  <div class="grade hp">
+    <div class="hp-esq">
+      <h1 class="titulo-pag">Hall da Fama</h1>
       <p class="lede">Competições, prêmios, publicações e bolsas de quem faz ou fez parte do LEARN.</p>
       <div class="filtros mono" role="group" aria-label="Filtrar por categoria" hidden={todas.length === 0}>
         {cats.map((c, i) => <button aria-pressed={String(i === 0)} data-f={c}>{c.toLowerCase()}</button>)}
       </div>
     </div>
+    <div class="hp-arte floresta" id="floresta" data-nos={JSON.stringify(nos)} role="img" aria-label="Floresta aleatória: várias árvores de decisão crescem lado a lado, da raiz para baixo; cada amostra percorre todas e a resposta vem dos votos do conjunto"></div>
+    <div class="hp-painel mono">
+      <span>árvores <b id="fl-n">0</b></span><span>folhas <b id="fl-f">0</b></span><span><b>{todas.length}</b> {todas.length === 1 ? "conquista" : "conquistas"}</span>
+      <span>amostra <b id="fl-a">00</b></span><span>votos <b id="fl-v">—</b></span>
+      <span class="dica">{todas.length > 0 && <><span class="com-mouse">passe o mouse</span><span class="com-toque">toque</span> numa folha acesa · </>}<span class="com-mouse">clique</span><span class="com-toque">toque</span>{todas.length > 0 && " fora"} para outra amostra</span>
+    </div>
   </div>
-  <div class="grade" style="padding-bottom:clamp(64px,9vw,120px)">
+  <div class="grade" style="padding-block:clamp(44px,5.5vw,80px) clamp(64px,9vw,120px);border-top:1px solid var(--regua)">
     {d && (
       <div class="c1-6">
-        <a class="destaque" href={u(d.data.link || "/conquistas")} data-cat={d.data.categoria}>
+        <a class="destaque" href={destino(d)} data-cat={d.data.categoria}>
           <Retrato foto={d.data.foto} semente={11} alt={d.data.quem} />
           <div class="txt">
             <div><span class="tag mono">{d.data.categoria} · {d.data.ano}</span><h3>{d.data.titulo}</h3></div>
-            <div><p class="quem" style="margin:0 0 8px">{d.data.quem}</p>{d.data.detalhe && <p style="margin:0;color:#d3dcec">{d.data.detalhe}</p>}</div>
+            <div><p class="quem" style="margin:0 0 8px">{d.data.quem}</p>{d.data.detalhe && <p style="margin:0;color:#d3dcec">{d.data.detalhe}</p>}{ligada(d) && <p class="mono pesq-lig">pesquisa · {ligada(d)!.titulo}</p>}</div>
           </div>
         </a>
       </div>
     )}
-    {todas.length === 0 && <p class="c1-6 sub">O Hall da Fama ainda está vazio. Conte uma conquista pelo <a class="seta-link" href={`${site.github}/issues/new?template=2-conquista.yml`}>formulário ↗</a>.</p>}
-    <div class="salao c1-6">
+    {todas.length === 0 && (
+      <div class="c1-6 vagas-bloco">
+        <div class="vagas-topo">
+          <h2>Conte as conquistas de quem passou pelo LEARN.</h2>
+          <a class="acao cheia" href={formulario}>Contar uma conquista ↗</a>
+        </div>
+        <ul class="salao vagas">
+          {["Competição", "Publicação", "Bolsa"].map((c, i) => (
+            <li class="cq vaga">
+              <div class="topo-c mono"><span class="tag">{c.toLowerCase()}</span><span>vaga</span></div>
+              <Retrato semente={i + 31} alt="" rotulo="" />
+              <div><h3>Sua conquista</h3><span class="sub">seu nome aqui</span></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    <div class="salao c1-6" hidden={resto.length === 0}>
       {resto.map((c, i) => (
-        <a class="cq" href={u(c.data.link || "/conquistas")} data-cat={c.data.categoria}>
+        <a class="cq" href={destino(c)} data-cat={c.data.categoria}>
           <div class="topo-c mono"><span class="tag">{c.data.categoria}</span><span>{c.data.ano}</span></div>
           <Retrato foto={c.data.foto} semente={i + 20} alt={c.data.quem} />
-          <div><h3>{c.data.titulo}</h3><span class="sub">{c.data.quem}</span></div>
+          <div><h3>{c.data.titulo}</h3><span class="sub">{c.data.quem}</span>{ligada(c) && <span class="mono pesq-lig">pesquisa · {ligada(c)!.titulo}</span>}</div>
         </a>
       ))}
     </div>
   </div>
 
   <script>
+/* floresta aleatória feita das conquistas: cada conquista é uma folha.
+   A floresta tem pelo menos MIN folhas; as que ainda não têm conquista ficam vazias (em aberto).
+   As conquistas entram em rodízio pelas árvores, da mais antiga para a mais nova.
+   A forma vem de uma semente tirada das próprias conquistas: é a mesma para todo mundo
+   e só muda quando entra uma conquista nova. Depois, cada amostra percorre todas as árvores
+   (da raiz a uma folha) e as folhas votam. */
+(() => {
+  const el = document.getElementById("floresta");
+  if (!el) return;
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const CQ: { t: string; q: string; a: number; c: string; l: string; p: string }[] = JSON.parse(el.dataset.nos || "[]");
+  const MIN = 24;
+  const total = Math.max(MIN, CQ.length);
+  const T = Math.min(8, Math.max(6, Math.ceil(total / 5)));
+  // gerador determinístico (mulberry32) com semente das conquistas
+  let h = 2166136261; for (const ch of CQ.map((c) => c.t + c.q + c.a).join("|") + total) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  let sem = h >>> 0;
+  const rnd = () => { sem = (sem + 0x6d2b79f5) >>> 0; let t = sem; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const NS = "http://www.w3.org/2000/svg", W = 800, H = 600, TOPO = 40;
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("aria-hidden", "true"); el.appendChild(svg);
+  const nA = document.getElementById("fl-n")!, nF = document.getElementById("fl-f")!, nS = document.getElementById("fl-a")!, nV = document.getElementById("fl-v")!;
+  const mk = (t: string, a: Record<string, string | number>, pai: Element = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, String(a[k])); pai.appendChild(e); return e as SVGElement; };
+  type No = { d: number; f?: [No, No]; x?: number; y?: number; el?: SVGElement; ar?: SVGElement[]; folha?: boolean };
+  // árvore com exatamente k folhas: a cada nó, divide as folhas entre os dois lados
+  const cresce = (k: number, d: number): No => {
+    if (k <= 1) return { d, folha: true };
+    const e = 1 + Math.floor(rnd() * (k - 1));
+    return { d, f: [cresce(e, d + 1), cresce(k - e, d + 1)] };
+  };
+  const folhas = (n: No): No[] => (n.f ? [...folhas(n.f[0]), ...folhas(n.f[1])] : [n]);
+  // quantas folhas cada árvore recebe (rodízio: a folha j vai para a árvore j % T)
+  const qtd = Array.from({ length: T }, (_, t) => Math.floor(total / T) + (t < total % T ? 1 : 0));
+  const larg = W / T;
+  const arvores = qtd.map((k, t) => {
+    const raiz = cresce(k, 0);
+    const fs = folhas(raiz), prof = Math.max(...fs.map((f) => f.d));
+    const passoY = Math.min(150, (H - TOPO - 40) / Math.max(prof, 1)) * (.75 + rnd() * .25);
+    const gap = Math.min(30, (larg - 22) / Math.max(fs.length - 1, 1));
+    const cx = larg * (t + .5) + (rnd() - .5) * 12;
+    fs.forEach((f, i) => (f.x = cx + (i - (fs.length - 1) / 2) * gap));
+    const posiciona = (n: No): number => (n.f ? (n.x = (posiciona(n.f[0]) + posiciona(n.f[1])) / 2) : n.x!);
+    posiciona(raiz);
+    const g = mk("g", { class: "arv" });
+    const todos: No[] = [];
+    const desenha = (n: No, pai?: No) => {
+      n.y = TOPO + n.d * passoY; todos.push(n);
+      if (pai) { const l = mk("line", { x1: pai.x!, y1: pai.y!, x2: n.x!, y2: n.y, class: "ar", pathLength: 1 }, g); (pai.ar ||= []).push(l); l.dataset.d = String(n.d); }
+      n.f?.forEach((c) => desenha(c, n));
+    };
+    desenha(raiz);
+    todos.forEach((n) => {
+      n.el = n.folha ? mk("circle", { cx: n.x!, cy: n.y!, r: 4.5, class: "fo aberta" }, g) : mk("rect", { x: n.x! - 4, y: n.y! - 4, width: 8, height: 8, class: "sp" }, g);
+      n.el.dataset.d = String(n.d);
+    });
+    return { raiz, fs, g, atraso: rnd() * 500 };
+  });
+  const folhaDe = new Map<SVGElement, { f: No; anel: SVGElement; c: (typeof CQ)[number] }>();
+  // a folha j (na ordem do rodízio) recebe a conquista j, se houver
+  const cursor = Array(T).fill(0);
+  for (let j = 0; j < total; j++) {
+    const t = j % T, f = arvores[t].fs[cursor[t]++];
+    const c = CQ[j]; if (!f || !c) continue;
+    f.el!.classList.remove("aberta"); f.el!.classList.add("cq-fo");
+    // anel fino em volta: o sinal de que dá para passar o mouse
+    const anel = mk("circle", { cx: f.x!, cy: f.y!, r: 10, class: "anel" }, arvores[t].g);
+    anel.dataset.d = f.el!.dataset.d!;
+    const alvo = mk("circle", { cx: f.x!, cy: f.y!, r: 14, class: "alvo", tabindex: 0, role: c.l ? "link" : "img", "aria-label": `${c.t}, ${c.q}, ${c.a}` }, arvores[t].g);
+    alvo.dataset.i = String(j);
+    folhaDe.set(alvo, { f, anel, c });
+  }
+  // balão com a conquista, sobre a folha
+  const balao = document.createElement("div"); balao.className = "balao"; balao.hidden = true; el.appendChild(balao);
+  let aberta: SVGElement | null = null;
+  const abre = (alvo: SVGElement) => {
+    const o = folhaDe.get(alvo)!; fecha(); aberta = alvo; o.anel.classList.add("sel-anel");
+    balao.innerHTML = ""; const b = document.createElement("b"); b.className = "mono"; b.textContent = `${o.c.c.toLowerCase()} · ${o.c.a}`;
+    const t = document.createElement("strong"); t.textContent = o.c.t; const q = document.createElement("span"); q.textContent = o.c.q;
+    balao.append(b, t, q);
+    if (o.c.p) { const pq = document.createElement("span"); pq.className = "mono pq"; pq.textContent = `pesquisa · ${o.c.p}`; balao.append(pq); }
+    if (o.c.l) { const a = document.createElement("span"); a.className = "mono ir"; a.textContent = "abrir ↗"; balao.append(a); }
+    const vb = svg.viewBox.baseVal;
+    balao.style.left = (o.f.x! / W * 100) + "%"; balao.style.top = ((o.f.y! - vb.y) / vb.height * 100) + "%";
+    balao.classList.toggle("abaixo", (o.f.y! - vb.y) < vb.height * .3);
+    balao.hidden = false;
+  };
+  const fecha = () => { if (aberta) folhaDe.get(aberta)!.anel.classList.remove("sel-anel"); aberta = null; balao.hidden = true; };
+  folhaDe.forEach((o, alvo) => {
+    alvo.addEventListener("pointerenter", () => abre(alvo)); alvo.addEventListener("pointerleave", (e) => { if ((e as PointerEvent).pointerType === "mouse") fecha(); });
+    alvo.addEventListener("focus", () => abre(alvo)); alvo.addEventListener("blur", fecha);
+    alvo.addEventListener("click", (e) => { e.stopPropagation(); if (o.c.l && aberta === alvo) location.href = o.c.l; else abre(alvo); });
+    alvo.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Enter" && o.c.l) location.href = o.c.l; });
+  });
+  nA.textContent = String(T); nF.textContent = String(total);
+  // o desenho termina onde terminam as árvores: sem faixa vazia entre elas e o painel
+  const fundo = Math.max(...arvores.flatMap((a) => a.fs.map((f) => f.y!))) + 24;
+  svg.setAttribute("viewBox", `0 ${TOPO - 24} ${W} ${fundo - TOPO + 24}`);
+  el.style.aspectRatio = `${W} / ${fundo - TOPO + 24}`;
+  // crescimento: por profundidade, cada árvore no seu ritmo
+  const mostraTudo = () => svg.querySelectorAll<SVGElement>(".ar, .fo, .sp, .anel").forEach((e) => { e.classList.add("on"); if (e.classList.contains("ar")) e.style.strokeDasharray = "none"; });
+  if (reduz) mostraTudo();
+  else arvores.forEach(({ g, atraso }) => g.querySelectorAll<SVGElement>(".ar, .fo, .sp, .anel").forEach((e) => {
+    const d = +e.dataset.d!; const t = 250 + atraso + d * 260 + (e.classList.contains("ar") ? -200 : 0);
+    setTimeout(() => { e.classList.add("on"); if (e.classList.contains("ar")) setTimeout(() => (e.style.strokeDasharray = "none"), 700); }, t);
+  }));
+  // amostras: um caminho em cada árvore; as folhas votam em uma de duas classes
+  let n = 0, tm = 0;
+  const amostra = () => {
+    clearTimeout(tm); n++;
+    svg.querySelectorAll(".cam, .voto-a, .voto-b").forEach((e) => e.classList.remove("cam", "voto-a", "voto-b"));
+    const p = .35 + Math.random() * .3; let a = 0;
+    arvores.forEach(({ raiz }, t) => {
+      let no = raiz, k = 0;
+      const passos: SVGElement[] = [no.el!];
+      while (no.f) { const i = Math.random() < .5 ? 0 : 1; passos.push(no.ar![i]); no = no.f[i]; passos.push(no.el!); }
+      const voto = Math.random() < p ? "a" : "b"; if (voto === "a") a++;
+      passos.forEach((e, i) => setTimeout(() => e.classList.add(i === passos.length - 1 ? `voto-${voto}` : "cam"), reduz ? 0 : t * 40 + i * 90));
+      k++;
+    });
+    nS.textContent = String(n).padStart(2, "0");
+    setTimeout(() => (nV.textContent = `${a} × ${T - a}`), reduz ? 0 : 1100);
+    if (!reduz) tm = window.setTimeout(amostra, 4200);
+  };
+  setTimeout(amostra, reduz ? 0 : 2400);
+  el.addEventListener("click", () => { fecha(); amostra(); });
+})();
+
     const bts = document.querySelectorAll<HTMLButtonElement>(".filtros button");
     bts.forEach((b) => b.addEventListener("click", () => {
       bts.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
@@ -73,6 +230,52 @@ const cats = ["todas", ...new Set(todas.map((c) => c.data.categoria))];
   .cq h3 { margin: 0 0 6px; font: 600 clamp(21px, 1.9vw, 28px)/1.08 var(--f-display); }
   .cq:hover h3 { color: var(--azul-texto); }
   .tag { display: inline-flex; align-items: center; gap: 8px; }
+
+  /* floresta aleatória */
+  .floresta { aspect-ratio: 4 / 3; cursor: pointer; margin-bottom: 28px; }
+  /* a abertura tem a altura do conteúdo: sem vão no topo quando a tela é mais baixa ou estreita */
+  .hp:has(.floresta) { min-height: 0; padding-top: clamp(48px, 6vw, 96px); }
+  .floresta svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .floresta .ar { stroke: #7d8aa5; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-dasharray: 2; stroke-dashoffset: 2; transition: stroke-dashoffset .6s cubic-bezier(.16,1,.3,1), stroke .2s, stroke-width .2s; }
+  .floresta .ar.on { stroke-dashoffset: 0; }
+  .floresta .sp, .floresta .fo { fill: var(--papel); stroke: var(--noite); stroke-width: 1.3; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; scale: 0; transition: scale .4s cubic-bezier(.16,1,.3,1), fill .2s, stroke .2s; }
+  .floresta .sp.on, .floresta .fo.on { scale: 1; }
+  .floresta .ar.cam { stroke: var(--l-aco); stroke-width: 2.4; }
+  .floresta .sp.cam { stroke: var(--l-aco); fill: var(--l-aco); }
+  .floresta .fo.voto-a { fill: var(--l-aco); stroke: var(--l-aco); scale: 1.5; }
+  .floresta .fo.voto-b { fill: var(--noite); stroke: var(--noite); scale: 1.5; }
+  .floresta .fo.aberta { stroke-dasharray: 2 2; stroke: #7d8aa5; }
+  .floresta .fo.voto-a, .floresta .fo.voto-b { stroke-dasharray: none; }
+  .floresta .fo.cq-fo { fill: var(--l-bebe); stroke: var(--l-aco); stroke-width: 1.6; }
+  /* folha com conquista: anel fino como sinal; no hover o anel cresce e aparece o balão */
+  .floresta .anel { fill: none; stroke: var(--l-aco); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity .4s, scale .25s cubic-bezier(.16,1,.3,1); }
+  .floresta .anel.on { opacity: .55; }
+  .floresta .alvo { fill: transparent; cursor: pointer; outline: none; }
+  .floresta .alvo:focus-visible + * , .floresta .alvo:focus-visible { stroke: var(--noite); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 3 3; }
+  .floresta .anel.sel-anel { opacity: 1; scale: 1.35; }
+  .balao { position: absolute; translate: -50% calc(-100% - 18px); width: max-content; max-width: 28ch; padding: 12px 14px; background: var(--noite); color: var(--papel); display: grid; gap: 4px; pointer-events: none; z-index: 5; box-shadow: 0 10px 24px rgba(20, 45, 84, .18); }
+  .balao.abaixo { translate: -50% 18px; }
+  .balao[hidden] { display: none; }
+  .balao b { font-weight: 400; font-size: 11.5px; color: var(--l-bebe); }
+  .balao strong { font: 600 17px/1.2 var(--f-display); }
+  .balao span { font-size: 14px; color: #d3dcec; }
+  .balao .pq { font-size: 11.5px; color: var(--l-bebe); }
+  .pesq-lig { display: block; margin-top: 10px; font-size: 12px; color: var(--azul-texto); }
+  .destaque .pesq-lig { color: var(--l-bebe); }
+  .balao .ir { font-size: 11.5px; color: var(--l-bebe); margin-top: 4px; }
+  @media (prefers-reduced-motion: reduce) { .floresta .ar, .floresta .sp, .floresta .fo { transition: none; } }
+
+  /* estado vazio */
+  .vagas-topo { display: grid; grid-template-columns: 1fr auto; gap: 16px 4vw; align-items: end; }
+  .vagas-topo h2 { margin: 0; font: 700 clamp(28px, 3vw, 44px)/1.05 var(--f-display); letter-spacing: -.02em; max-width: 22ch; }
+  .vagas-topo p { margin: 0; max-width: 46ch; }
+  .vagas { list-style: none; padding: 0; margin-top: 40px; }
+  .salao[hidden] { display: none; }
+  .salao.vagas { border-top-style: dashed; border-left-style: dashed; }
+  .cq.vaga { border-right-style: dashed; border-bottom-style: dashed; color: var(--apagado); }
+  .cq.vaga .retrato { opacity: .4; }
+  .cq.vaga h3 { color: var(--grafite); }
+  @media (max-width: 860px) { .vagas-topo { grid-template-columns: 1fr; } }
   .tag::before { content: ""; width: 8px; height: 8px; background: currentColor; }
   @media (max-width: 860px) { .destaque { grid-template-columns: 1fr; } .destaque .retrato { min-height: 260px; } .salao { grid-template-columns: 1fr; } }
   @media (max-width: 1100px) and (min-width: 861px) { .salao { grid-template-columns: repeat(2, 1fr); } }

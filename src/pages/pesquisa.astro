@@ -5,41 +5,143 @@ import Avatar from "../components/Avatar.astro";
 import { getCollection } from "astro:content";
 import { u } from "../lib/util";
 import site from "../data/site.json";
+import { idPesquisa } from "../lib/pesquisas";
 
 const pesquisas = (await getCollection("pesquisas")).sort((a, b) => b.data.ano - a.data.ano || a.data.titulo.localeCompare(b.data.titulo, "pt-BR"));
 const formulario = `${site.github}/issues/new?template=3-pesquisa.yml`;
+// conquistas ligadas a cada pesquisa (campo opcional "pesquisa" da conquista)
+const conquistasDe = new Map<string, { titulo: string; ano: number }[]>();
+(await getCollection("conquistas")).sort((a, b) => a.data.ano - b.data.ano).forEach((c) => {
+  const id = idPesquisa(c.data.pesquisa); if (!id) return;
+  conquistasDe.set(id, [...(conquistasDe.get(id) ?? []), { titulo: c.data.titulo, ano: c.data.ano }]);
+});
+// filtros: só os tipos que existem nos trabalhos, na ordem do formulário
+const ORDEM = ["Iniciação científica", "TCC", "Mestrado", "Doutorado", "Artigo", "Outro"];
+const tipos = ORDEM.filter((t) => pesquisas.some((r) => r.data.tipo === t));
+const rotulo = (t: string) => (t === "TCC" ? "TCC" : t.toLowerCase());
 ---
 <Base titulo="Pesquisa" pagina="pesquisa" tema="escuro" descricao="Iniciação científica, TCC, mestrado e artigos dos membros do LEARN.">
-  <div class="grade abertura">
-    <h1 class="titulo-pag c1-4">Pesquisa</h1>
-    <p class="lede c4-6 recuo">Iniciação científica, TCC, mestrado e artigos de quem faz parte do grupo.</p>
+  <div class="grade hp">
+    <div class="hp-esq">
+      <h1 class="titulo-pag">Pesquisa</h1>
+      <p class="lede">Iniciação científica, TCC, mestrado e artigos de quem faz parte do grupo.</p>
+      {tipos.length > 1 && (
+        <div class="filtros mono" role="group" aria-label="Filtrar por tipo de trabalho">
+          <button aria-pressed="true" data-f="todos">todos</button>
+          {tipos.map((t) => <button aria-pressed="false" data-f={t}>{rotulo(t)}</button>)}
+        </div>
+      )}
+    </div>
+    <div class="hp-arte treino" id="treino" role="img" aria-label="Gráfico em ASCII de um treino: a curva de erro cai e a de acurácia sobe a cada época"><pre aria-hidden="true"></pre></div>
+    <div class="hp-painel mono" aria-hidden="true">
+      <span>época <b id="ep">000</b>/<b>080</b></span><span>loss <b id="ls">0.0000</b></span><span>acc val <b id="ac">0.000</b></span>
+      <span class="leg"><i class="l1">*</i> loss <i class="l2">+</i> acc val</span>
+      <span class="dica"><span class="com-mouse">clique</span><span class="com-toque">toque</span> para treinar de novo</span>
+    </div>
   </div>
 
-  <section class="bloco" style="padding-top:0;border-top:0" aria-label="Trabalhos dos membros">
+  <section class="bloco" aria-label="Trabalhos dos membros">
     <div class="grade">
-      {pesquisas.length === 0 && <p class="c1-6 sub" style="margin:0">Ainda não há trabalhos aqui.</p>}
+      {pesquisas.length === 0 && (
+        <div class="vazio c1-6">
+          <div class="fantasma" aria-hidden="true">
+            <div class="topo-p mono"><span>ano</span><span>tipo</span></div>
+            <div class="f-vit"><div data-solido="tesseract" data-cor="var(--l-bebe)" data-traco="1.2" data-vel=".6"></div></div>
+            <div class="f-quem"><i></i><span class="mono">quem pesquisa</span></div>
+            <div class="f-tit"><b>título do trabalho</b><span class="mono">orientação</span></div>
+          </div>
+          <div class="v-txt">
+            <ol class="passos">
+              <li><b>Preencha o formulário</b><span>título, tipo, orientação, link e, se quiser, uma imagem e sua foto.</span></li>
+              <li><b>A diretoria revisa</b><span>e aprova a publicação.</span></li>
+              <li><b>O card aparece aqui</b><span>com o sólido que você escolher.</span></li>
+            </ol>
+            <a class="acao cheia" href={formulario}>Enviar meu trabalho ↗</a>
+          </div>
+        </div>
+      )}
       <div class="mural pesq c1-6" hidden={pesquisas.length === 0}>
         {pesquisas.map((r, i) => (
-          <a class="proj" href={u(r.data.link || "/pesquisa")}>
+          <a class="proj" id={r.id} href={u(r.data.link || "/pesquisa")} data-tipo={r.data.tipo}>
             <div class="topo-p mono"><span>{r.data.ano}</span><span class="tag" style="--c:var(--l-bebe)">{r.data.tipo}</span></div>
             <div class="vitrine">
               <Retrato foto={r.data.imagem} semente={i + 3} alt="" rotulo="" />
               <div data-solido={r.data.solido} data-cor="var(--l-branco)" data-traco="1.5" aria-hidden="true"></div>
             </div>
             <div class="quem"><Avatar foto={r.data.foto} nome={r.data.autores} tamanho={56} /><span>{r.data.autores}</span></div>
-            <div><h3>{r.data.titulo}{r.data.link && " ↗"}</h3>{r.data.orientacao && <span class="sub mono" style="font-size:12.5px">orientação {r.data.orientacao}</span>}</div>
+            <div><h3>{r.data.titulo}{r.data.link && " ↗"}</h3>{r.data.orientacao && <span class="sub mono" style="font-size:12.5px">orientação {r.data.orientacao}</span>}
+              {conquistasDe.has(r.id) && (
+                <ul class="cq-lig" aria-label="Conquistas deste trabalho">
+                  {conquistasDe.get(r.id)!.map((c) => <li><span class="mono">{c.ano}</span>{c.titulo}</li>)}
+                </ul>
+              )}</div>
           </a>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="bloco" aria-labelledby="t-envie">
+  {pesquisas.length > 0 && <section class="bloco" aria-labelledby="t-envie">
     <div class="grade">
       <h2 class="sec c1-4" id="t-envie" style="font-size:clamp(30px,3.6vw,52px)">Envie o seu trabalho</h2>
       <p class="c4-6 recuo sub" style="margin:0;align-self:end">Faz parte do LEARN e pesquisa algo? Preencha o <a class="seta-link" href={formulario}>formulário de pesquisa ↗</a>; a diretoria revisa e o card aparece aqui. Os projetos feitos em grupo ficam em <a class="seta-link" href={u("/projetos")}>Projetos →</a></p>
     </div>
-  </section>
+  </section>}
+
+  <script>
+/* treino em ASCII: loss cai e acurácia sobe, com ruído; reinicia com outra semente */
+(() => {
+  const el = document.getElementById("treino");
+  if (!el) return;
+  const pre = el.querySelector("pre")!;
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ep = document.getElementById("ep")!, ls = document.getElementById("ls")!, ac = document.getElementById("ac")!;
+  const W = 64, H = 18, N = 80;
+  let vez = 0;
+  function roda() {
+    const v = ++vez;
+    const a = 2.2 + Math.random() * .6, t1 = 10 + Math.random() * 8, piso = .18 + Math.random() * .12;
+    const tA = 12 + Math.random() * 8, teto = .84 + Math.random() * .1;
+    let r1 = 0, r2 = 0;
+    const L: number[] = [], A: number[] = [];
+    for (let i = 0; i < N; i++) {
+      r1 = r1 * .6 + (Math.random() - .5) * .16; r2 = r2 * .6 + (Math.random() - .5) * .05;
+      L.push(Math.max(.02, piso + (a - piso) * Math.exp(-i / t1) + r1));
+      A.push(Math.min(.99, Math.max(.05, teto - (teto - .1) * Math.exp(-i / tA) + r2)));
+    }
+    const lmax = 3;
+    const desenha = (n: number) => {
+      const g = Array.from({ length: H }, () => Array(W).fill(" "));
+      for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 2) g[y][x] = "·";
+      for (let i = 0; i < n; i++) {
+        const x = Math.round(i / (N - 1) * (W - 1));
+        const yl = H - 1 - Math.round(Math.min(L[i], lmax) / lmax * (H - 1));
+        const ya = H - 1 - Math.round(A[i] * (H - 1));
+        g[ya][x] = "+"; g[yl][x] = "*";
+      }
+      const eixoY = (y: number) => (y === 0 ? "1.0" : y === H - 1 ? "0.0" : y === (H - 1) >> 1 ? "0.5" : "   ");
+      const linhas = g.map((row, y) => `<span class="ax">${eixoY(y)} │</span>` + row.join("").replace(/\*/g, '<i class="l1">*</i>').replace(/\+/g, '<i class="l2">+</i>').replace(/·/g, '<i class="gr">·</i>'));
+      linhas.push(`<span class="ax">    └${"─".repeat(W)}</span>`, `<span class="ax">     0${" ".repeat(W - 8)}época 80</span>`);
+      pre.innerHTML = linhas.join("\n");
+      const k = Math.max(0, n - 1);
+      ep.textContent = String(n).padStart(3, "0"); ls.textContent = L[k].toFixed(4); ac.textContent = A[k].toFixed(3);
+    };
+    if (reduz) { desenha(N); return; }
+    let n = 0;
+    const passo = () => { if (v !== vez) return; desenha(++n); if (n < N) setTimeout(passo, 55); else setTimeout(() => v === vez && roda(), 6000); };
+    passo();
+  }
+  el.addEventListener("click", roda);
+  roda();
+})();
+
+/* filtros por tipo de trabalho */
+const bts = document.querySelectorAll<HTMLButtonElement>(".filtros button");
+bts.forEach((b) => b.addEventListener("click", () => {
+  bts.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  document.querySelectorAll<HTMLElement>(".pesq [data-tipo]").forEach((c) => (c.hidden = b.dataset.f !== "todos" && c.dataset.tipo !== b.dataset.f));
+}));
+  </script>
 </Base>
 
 <style is:global>
@@ -54,4 +156,36 @@ const formulario = `${site.github}/issues/new?template=3-pesquisa.yml`;
   .pesq .quem { display: flex; align-items: center; gap: 12px; margin: -26px 0 14px 12px; position: relative; z-index: 2; }
   .pesq .quem span:last-child { padding-top: 26px; }
   .mural.pesq h3 { font-size: clamp(20px, 1.8vw, 26px); }
+  .pesq .proj { scroll-margin-top: 90px; }
+  .pesq .proj:target { outline: 2px solid var(--azul-claro); outline-offset: -2px; }
+  .cq-lig { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--regua); display: grid; gap: 6px; font-size: 14.5px; color: var(--sub); }
+  .cq-lig li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline; }
+  .cq-lig li::before { content: ""; width: 7px; height: 7px; background: var(--l-bebe); align-self: center; grid-row: 1; }
+  .cq-lig li { grid-template-columns: 7px auto 1fr; }
+  .cq-lig .mono { font-size: 12px; color: var(--azul-claro); }
+
+  .treino { cursor: pointer; overflow: hidden; }
+  .treino pre { margin: 0; font: 500 clamp(8px, 1.18vw, 17px)/1.25 var(--f-mono); color: var(--papel); }
+  .treino .ax, .treino .gr { color: #4f6a96; font-style: normal; }
+  .treino i, .hp-painel .leg i { font-style: normal; }
+  .l1 { color: var(--l-bebe); } .l2 { color: var(--papel); font-weight: 700; }
+  .hp-painel .leg { display: inline-flex; gap: 8px; }
+
+  /* estado vazio: o card como ele vai ficar, e como chegar lá */
+  .vazio { display: grid; grid-template-columns: 2fr 3fr; gap: clamp(28px, 4vw, 72px); align-items: center; }
+  .fantasma { border: 1px dashed var(--forte); padding: 22px; display: grid; gap: 16px; color: var(--apagado); }
+  .fantasma .topo-p { display: flex; justify-content: space-between; }
+  .f-vit { aspect-ratio: 4/3; border: 1px dashed var(--forte); display: grid; place-items: center; }
+  .f-vit [data-solido] { width: 46%; aspect-ratio: 1; }
+  .f-quem { display: flex; align-items: center; gap: 12px; }
+  .f-quem i { width: 44px; height: 44px; border-radius: 50%; border: 1px dashed var(--apagado); }
+  .f-tit { display: grid; gap: 6px; }
+  .f-tit b { font: 600 24px/1.1 var(--f-display); color: var(--sub); }
+  .v-txt h2 { margin: 0 0 28px; font: 700 clamp(30px, 3.4vw, 50px)/1 var(--f-display); letter-spacing: -.02em; }
+  .passos { list-style: none; margin: 0 0 32px; padding: 0; counter-reset: p; border-top: 1px solid var(--forte); }
+  .passos li { counter-increment: p; display: grid; grid-template-columns: 48px 1fr; padding: 14px 0; border-bottom: 1px solid var(--regua); }
+  .passos li::before { content: counter(p); grid-row: span 2; font: 600 22px/1 var(--f-display); color: var(--azul-claro); }
+  .passos b { font: 600 19px/1.2 var(--f-display); }
+  .passos span { color: var(--sub); }
+  @media (max-width: 860px) { .vazio { grid-template-columns: 1fr; } }
 </style>

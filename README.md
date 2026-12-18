@@ -24,7 +24,7 @@ Quem não tem acesso ao repositório pode sugerir conteúdo em **Issues → New 
 | Formulário | Vira |
 |---|---|
 | Novo evento | um evento em `/eventos` |
-| Nova conquista | um card no Hall da Fama |
+| Nova conquista | um card no Hall da Fama (pode ser ligado a uma pesquisa, que então mostra a conquista no próprio card) |
 | Nova pesquisa de membro | um card em Projetos, com foto redonda, imagem e sólido escolhidos pela pessoa |
 | Erro ou sugestão no site | só uma issue, para a diretoria resolver |
 

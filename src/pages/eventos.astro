@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { getCollection } from "astro:content";
-import { u, dia, mes } from "../lib/util";
+import { u, dia, mes, MESES } from "../lib/util";
 
 const hoje = new Date();
 const todos = await getCollection("eventos");
@@ -11,6 +11,29 @@ const serie = (e: (typeof todos)[number]) => (e.data.projeto ? series.get(e.data
 const proximos = todos.filter((e) => e.data.data >= hoje).sort((a, b) => +a.data.data - +b.data.data);
 const passados = todos.filter((e) => e.data.data < hoje).sort((a, b) => +b.data.data - +a.data.data);
 const anos = [...new Set(passados.map((e) => e.data.data.getUTCFullYear()))];
+
+// Calendário do ano em grade (semanas × dias). Um kernel de 3 semanas varre o ano
+// e a faixa de baixo mostra a "ativação": onde os eventos se concentram.
+const ANO = hoje.getUTCFullYear();
+const ini = new Date(Date.UTC(ANO, 0, 1)); ini.setUTCDate(ini.getUTCDate() - ((ini.getUTCDay() + 6) % 7)); // segunda antes de 1/jan
+const DIA = 864e5;
+const nSem = Math.floor((Date.UTC(ANO, 11, 31) - +ini) / DIA / 7) + 1;
+const doAno = todos.filter((e) => e.data.data.getUTCFullYear() === ANO);
+const celula = (d: Date) => { const n = Math.round((+d - +ini) / DIA); return { s: Math.floor(n / 7), d: n % 7 }; };
+const porCel = new Map<string, typeof doAno>();
+doAno.forEach((e) => { const c = celula(e.data.data); const k = `${c.s}:${c.d}`; porCel.set(k, [...(porCel.get(k) ?? []), e]); });
+const porSem = Array.from({ length: nSem }, (_, s) => doAno.filter((e) => celula(e.data.data).s === s).length);
+const conv = porSem.map((_, s) => (porSem[s - 1] ?? 0) + 2 * porSem[s] + (porSem[s + 1] ?? 0));
+const maxConv = Math.max(1, ...conv);
+const hojeCel = celula(new Date(Date.UTC(ANO, hoje.getUTCMonth(), hoje.getUTCDate())));
+const rotMes = Array.from({ length: 12 }, (_, m) => ({ m, s: celula(new Date(Date.UTC(ANO, m, 1))).s }));
+// desenho em SVG: passo de 12 unidades por quadrado (10 + 2 de folga); rótulos em HTML, posicionados em %
+const PASSO = 12, LADO = 10, ESQ = 0, GRADE_H = 7 * PASSO - 2, SAIDA_Y = GRADE_H + 8, SAIDA_H = 6, ALT = SAIDA_Y + SAIDA_H;
+const meio = celula(new Date(Date.UTC(ANO, 6, 1))).s;
+const blocos = (partes: [number, number][]) => partes.map(([s0, s1]) => ({ s0, n: s1 - s0, W: (s1 - s0) * PASSO - 2 }));
+const LAYOUTS = [{ cls: "cal-ano", blocos: blocos([[0, nSem]]) }, { cls: "cal-sem", blocos: blocos([[0, meio], [meio, nSem]]) }];
+const fmt = (e: (typeof doAno)[number]) => `${dia(e.data.data)} ${mes(e.data.data)}`;
+const nOrg = todos.filter((e) => e.data.tipo === "organizado").length;
 ---
 <Base titulo="Eventos" pagina="eventos" tema="escuro">
   <div class="grade abertura">
@@ -23,6 +46,49 @@ const anos = [...new Set(passados.map((e) => e.data.data.getUTCFullYear()))];
         <button aria-pressed="false" data-f="participação">participações</button>
       </div>
     </div>
+    <figure class="cal c1-6" aria-label={`Calendário de ${ANO}: cada quadrado é um dia, os acesos têm evento`}>
+      {LAYOUTS.map((L) => (
+        <div class={L.cls}>
+          {L.blocos.map(({ s0, n, W }) => (
+            <div class="cal-bloco" data-s0={s0} data-n={n}>
+              <div class="cal-dias mono" aria-hidden="true"><span style={`top:${(0 * PASSO + LADO / 2) / ALT * 100}%`}>seg</span><span style={`top:${(2 * PASSO + LADO / 2) / ALT * 100}%`}>qua</span><span style={`top:${(4 * PASSO + LADO / 2) / ALT * 100}%`}>sex</span><span style={`top:${(SAIDA_Y + SAIDA_H / 2) / ALT * 100}%`}>saída</span></div>
+              <div class="cal-corpo">
+                <div class="cal-meses mono" aria-hidden="true">
+                  {rotMes.filter(({ s }) => s >= s0 && s < s0 + n - 1).map(({ m, s }) => <span style={`left:${((s - s0) * PASSO) / W * 100}%`}>{MESES[m]}</span>)}
+                </div>
+                <div class="cal-svg">
+                  <svg viewBox={`0 0 ${W} ${ALT}`} role="presentation">
+                    {Array.from({ length: n * 7 }, (_, k) => {
+                      const sem = s0 + Math.floor(k / 7), d = k % 7, x = (sem - s0) * PASSO, y = d * PASSO;
+                      if (new Date(+ini + (sem * 7 + d) * DIA).getUTCFullYear() !== ANO) return null;
+                      const ev = porCel.get(`${sem}:${d}`), hj = sem === hojeCel.s && d === hojeCel.d;
+                      if (!ev) return <rect class={hj ? "c hoje" : "c"} x={x} y={y} width={LADO} height={LADO} />;
+                      const org = ev.some((e) => e.data.tipo === "organizado");
+                      return (
+                        <a href={u(ev[0].data.link || "/eventos")} class="ev" data-tipo-c={ev.map((e) => e.data.tipo).join(" ")}
+                          data-x={((x + LADO / 2) / W * 100).toFixed(3)} data-y={(y / ALT * 100).toFixed(3)}
+                          data-d={ev.map(fmt).join(" · ")} data-n={ev.map((e) => e.data.nome).join(" · ")}
+                          aria-label={ev.map((e) => `${fmt(e)}: ${e.data.nome}`).join("; ")}>
+                          <rect class={`c ${org ? "org" : "part"}${hj ? " hoje" : ""}`} x={org ? x : x + .75} y={org ? y : y + .75} width={org ? LADO : LADO - 1.5} height={org ? LADO : LADO - 1.5} />
+                        </a>
+                      );
+                    })}
+                    {conv.slice(s0, s0 + n).map((v, i) => <rect class="saida" x={i * PASSO} y={SAIDA_Y} width={LADO} height={SAIDA_H} data-s={s0 + i} style={`--a:${(v / maxConv).toFixed(3)}`} />)}
+                    <rect class="kernel" x={-1} y={-1} width={3 * PASSO} height={GRADE_H + 2} />
+                  </svg>
+                  <div class="dica-cal" hidden><b class="mono"></b><span></span></div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+      <figcaption class="mono">
+        <span><b>{ANO}</b></span><span><b>{doAno.length}</b> eventos</span><span><b>{doAno.filter((e) => e.data.tipo === "organizado").length}</b> organizados</span><span>kernel <b>[1 2 1]</b> · 3 semanas</span>
+        <span>próximo <b>{proximos[0] ? `${dia(proximos[0].data.data)} ${mes(proximos[0].data.data)}` : "—"}</b></span>
+        <span class="leg"><i class="org"></i>organizado <i class="part"></i>participação <i class="hj"></i>hoje</span>
+      </figcaption>
+    </figure>
   </div>
 
   <section class="bloco" style="padding-top:0;border-top:0" aria-labelledby="t-prox">
@@ -47,7 +113,7 @@ const anos = [...new Set(passados.map((e) => e.data.data.getUTCFullYear()))];
 
   {passados.length > 0 && <section class="bloco" aria-labelledby="t-pass">
     <div class="grade">
-      <h2 class="sec c1-4" id="t-pass" style="font-size:clamp(30px,3.6vw,52px);margin-bottom:40px">Já passaram</h2>
+      <h2 class="sec c1-4" id="t-pass" style="font-size:clamp(30px,3.6vw,52px);margin-bottom:40px">Finalizados</h2>
       <div class="anos c1-6">
         {anos.map((a) => (
           <div class="ano-g"><span>{a}</span><ul>
@@ -70,7 +136,41 @@ const anos = [...new Set(passados.map((e) => e.data.data.getUTCFullYear()))];
       bts.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       document.querySelectorAll<HTMLElement>("[data-tipo]").forEach((c) => (c.hidden = b.dataset.f !== "todos" && c.dataset.tipo !== b.dataset.f));
       document.querySelectorAll<HTMLElement>(".ano-g").forEach((g) => (g.hidden = !g.querySelector(".passado:not([hidden])")));
+      document.querySelectorAll<SVGElement>(".cal .ev").forEach((c) => c.classList.toggle("apag", b.dataset.f !== "todos" && !c.dataset.tipoC!.split(" ").includes(b.dataset.f!)));
     }));
+    // dica com o nome do evento, sobre o quadrado
+    document.querySelectorAll<SVGElement>(".cal .ev").forEach((a) => {
+      const dica = a.closest(".cal-svg")!.querySelector<HTMLElement>(".dica-cal")!;
+      const mostra = () => { dica.querySelector("b")!.textContent = a.dataset.d!; dica.querySelector("span")!.textContent = a.dataset.n!; dica.style.left = a.dataset.x + "%"; dica.style.top = a.dataset.y + "%"; dica.hidden = false; };
+      const some = () => (dica.hidden = true);
+      a.addEventListener("pointerenter", mostra); a.addEventListener("pointerleave", some); a.addEventListener("focus", mostra); a.addEventListener("blur", some);
+    });
+    // o kernel varre o ano uma vez (nos dois desenhos ao mesmo tempo); a saída acende quando ele passa
+    (() => {
+      const blocos = [...document.querySelectorAll<HTMLElement>(".cal-bloco")].map((b) => ({
+        s0: +b.dataset.s0!, n: +b.dataset.n!, k: b.querySelector<SVGRectElement>(".kernel")!, saida: [...b.querySelectorAll<SVGRectElement>(".saida")],
+      }));
+      if (!blocos.length) return;
+      const total = Math.max(...blocos.map((b) => b.s0 + b.n));
+      const em = (w: number) => blocos.forEach(({ s0, n, k, saida }) => {
+        const dentro = w >= s0 && w < s0 + n;
+        k.classList.toggle("ativo", dentro);
+        if (dentro) k.style.transform = `translateX(${(Math.min(Math.max(w - s0 - 1, 0), n - 3)) * 12}px)`;
+        saida.forEach((r) => r.classList.toggle("on", +r.dataset.s! <= w));
+      });
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { em(total); return; }
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return; io.disconnect();
+        const t0 = performance.now(), dur = 3200;
+        const passo = (t: number) => {
+          const p = Math.min(1, (t - t0) / dur);
+          em(Math.min(total - 1, Math.floor(p * total)));
+          if (p < 1) requestAnimationFrame(passo); else setTimeout(() => blocos.forEach(({ k }) => k.classList.remove("ativo")), 500);
+        };
+        requestAnimationFrame(passo);
+      }, { threshold: .4 });
+      io.observe(document.querySelector(".cal")!);
+    })();
   </script>
 </Base>
 
@@ -91,6 +191,41 @@ const anos = [...new Set(passados.map((e) => e.data.data.getUTCFullYear()))];
   .serie { display: block; color: var(--azul-claro); font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; }
   .ev .serie { margin-top: 14px; } .ev .serie + h3 { margin-top: 4px; }
   .org { --c: var(--l-bebe); } .part { --c: var(--l-cinza); }
+
+  /* calendário do ano + varredura do kernel */
+  .cal { margin: clamp(48px, 6vw, 88px) 0 0; }
+  .cal-sem { display: none; }
+  @media (max-width: 860px) { .cal-ano { display: none; } .cal-sem { display: grid; gap: 28px; } .cal .leg { margin-left: 0; } }
+  .cal-bloco { display: grid; grid-template-columns: 40px 1fr; }
+  .cal-dias { position: relative; align-self: stretch; }
+  .cal-dias span { position: absolute; left: 0; translate: 0 -50%; color: var(--apagado); font-size: 11px; }
+  .cal-dias { margin-top: 24px; } /* mesma altura da linha dos meses */
+  .cal-meses { position: relative; height: 24px; }
+  .cal-meses span { position: absolute; top: 0; color: var(--sub); font-size: 11.5px; }
+  .cal-svg { position: relative; }
+  .cal-svg svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .cal .c { fill: color-mix(in srgb, var(--papel) 7%, transparent); }
+  .cal .c.org { fill: var(--l-bebe); }
+  .cal .c.part { fill: none; stroke: var(--l-bebe); stroke-width: 1.5; }
+  .cal .c.hoje { fill: none; stroke: var(--papel); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .cal .c.part { vector-effect: non-scaling-stroke; }
+  .cal .ev { cursor: pointer; transition: opacity .25s; }
+  .cal .ev rect { transform-box: fill-box; transform-origin: center; transition: scale .15s cubic-bezier(.16,1,.3,1); }
+  .cal .ev:hover rect, .cal .ev:focus-visible rect { scale: 1.3; }
+  .cal .ev:focus-visible { outline: none; }
+  .cal .ev.apag { opacity: .2; }
+  .cal .saida { fill: var(--l-aco); opacity: 0; transition: opacity .4s; }
+  .cal .saida.on { opacity: calc(.1 + var(--a) * .9); }
+  .cal .kernel { fill: none; stroke: var(--azul-claro); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0; transition: transform .12s cubic-bezier(.16,1,.3,1), opacity .5s; }
+  .cal .kernel.ativo { opacity: 1; }
+  .dica-cal { position: absolute; translate: -50% calc(-100% - 10px); width: max-content; max-width: 30ch; padding: 10px 12px; background: var(--papel); color: var(--noite); font: 500 14px/1.3 var(--f-texto); display: grid; gap: 4px; pointer-events: none; z-index: 5; }
+  .dica-cal[hidden] { display: none; }
+  .dica-cal b { font-weight: 500; font-size: 12px; color: #1a6aae; }
+  .cal figcaption { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--regua); color: var(--sub); font-size: 13px; }
+  .cal figcaption b { color: var(--papel); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .cal .leg { margin-left: auto; display: inline-flex; gap: 8px; align-items: center; }
+  .cal .leg i { width: 11px; height: 11px; display: inline-block; margin-left: 8px; }
+  .cal .leg i.org { background: var(--l-bebe); } .cal .leg i.part { outline: 1.5px solid var(--l-bebe); outline-offset: -1.5px; } .cal .leg i.hj { outline: 1.5px solid var(--papel); outline-offset: -1.5px; }
 
   /* passados: por ano, como a linha do tempo do Sobre */
   .anos { display: grid; gap: 0; border-top: 1px solid var(--forte); }
