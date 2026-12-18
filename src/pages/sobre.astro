@@ -32,7 +32,8 @@ const estimados = Math.max(estimarEncontros(), passados);
 const numeros: [string, number, string][] = [
   ["encontros", estimados >= 20 ? Math.floor(estimados / 10) * 10 : estimados, estimados >= 20 ? "+" : ""],
   ["membros", site.membros, ""],
-  ["projetos", (await getCollection("projetos")).length + (await getCollection("pesquisas")).length, ""],
+  ["projetos", (await getCollection("projetos")).length, ""],
+  ["pesquisas", (await getCollection("pesquisas")).length, ""],
   ["edições", (await getCollection("edicoes")).length, ""],
 ].filter(([, n]) => Number(n) > 0) as [string, number, string][]; // números zerados não aparecem
 ---

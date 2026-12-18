@@ -10,7 +10,7 @@ const hoje = new Date();
 const encontro = (await getCollection("encontros")).filter((e) => e.data.data >= hoje).sort((a, b) => +a.data.data - +b.data.data)[0];
 const evento = (await getCollection("eventos")).filter((e) => e.data.data >= hoje).sort((a, b) => +a.data.data - +b.data.data)[0];
 const edicao = (await getCollection("edicoes")).sort((a, b) => b.data.numero - a.data.numero)[0];
-const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/eventos"], ["Projetos", "/projetos"], ["Conquistas", "/conquistas"], ["Gradiente", "/gradiente"], ["Participe", "/participe"]].map(([n, h]) => [n, u(h)]);
+const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/eventos"], ["Projetos", "/projetos"], ["Pesquisa", "/pesquisa"], ["Conquistas", "/conquistas"], ["Gradiente", "/gradiente"], ["Participe", "/participe"]].map(([n, h]) => [n, u(h)]);
 ---
 <Base titulo={`LEARN · ${site.nome} · IME-USP`} pagina="inicio" tema="escuro">
   <div class="hero">

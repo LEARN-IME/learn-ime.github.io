@@ -1,0 +1,57 @@
+---
+import Base from "../layouts/Base.astro";
+import Retrato from "../components/Retrato.astro";
+import Avatar from "../components/Avatar.astro";
+import { getCollection } from "astro:content";
+import { u } from "../lib/util";
+import site from "../data/site.json";
+
+const pesquisas = (await getCollection("pesquisas")).sort((a, b) => b.data.ano - a.data.ano || a.data.titulo.localeCompare(b.data.titulo, "pt-BR"));
+const formulario = `${site.github}/issues/new?template=3-pesquisa.yml`;
+---
+<Base titulo="Pesquisa" pagina="pesquisa" tema="escuro" descricao="Iniciação científica, TCC, mestrado e artigos dos membros do LEARN.">
+  <div class="grade abertura">
+    <h1 class="titulo-pag c1-4">Pesquisa</h1>
+    <p class="lede c4-6 recuo">Iniciação científica, TCC, mestrado e artigos de quem faz parte do grupo.</p>
+  </div>
+
+  <section class="bloco" style="padding-top:0;border-top:0" aria-label="Trabalhos dos membros">
+    <div class="grade">
+      {pesquisas.length === 0 && <p class="c1-6 sub" style="margin:0">Ainda não há trabalhos aqui.</p>}
+      <div class="mural pesq c1-6" hidden={pesquisas.length === 0}>
+        {pesquisas.map((r, i) => (
+          <a class="proj" href={u(r.data.link || "/pesquisa")}>
+            <div class="topo-p mono"><span>{r.data.ano}</span><span class="tag" style="--c:var(--l-bebe)">{r.data.tipo}</span></div>
+            <div class="vitrine">
+              <Retrato foto={r.data.imagem} semente={i + 3} alt="" rotulo="" />
+              <div data-solido={r.data.solido} data-cor="var(--l-branco)" data-traco="1.5" aria-hidden="true"></div>
+            </div>
+            <div class="quem"><Avatar foto={r.data.foto} nome={r.data.autores} tamanho={56} /><span>{r.data.autores}</span></div>
+            <div><h3>{r.data.titulo}{r.data.link && " ↗"}</h3>{r.data.orientacao && <span class="sub mono" style="font-size:12.5px">orientação {r.data.orientacao}</span>}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-envie">
+    <div class="grade">
+      <h2 class="sec c1-4" id="t-envie" style="font-size:clamp(30px,3.6vw,52px)">Envie o seu trabalho</h2>
+      <p class="c4-6 recuo sub" style="margin:0;align-self:end">Faz parte do LEARN e pesquisa algo? Preencha o <a class="seta-link" href={formulario}>formulário de pesquisa ↗</a>; a diretoria revisa e o card aparece aqui. Os projetos feitos em grupo ficam em <a class="seta-link" href={u("/projetos")}>Projetos →</a></p>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  /* card de pesquisa: imagem escolhida + sólido escolhido + foto redonda de quem pesquisa */
+  .mural.pesq .proj { grid-template-rows: auto auto auto 1fr; gap: 0; min-height: 0; }
+  .pesq .vitrine { position: relative; margin-top: 16px; aspect-ratio: 4/3; overflow: hidden; }
+  .pesq .vitrine .retrato { position: absolute; inset: 0; aspect-ratio: auto; transition: transform .6s cubic-bezier(.16,1,.3,1); }
+  .pesq .proj:hover .vitrine .retrato { transform: scale(1.04); }
+  .pesq .vitrine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, transparent 45%, color-mix(in srgb, var(--noite) 80%, transparent)); pointer-events: none; }
+  .pesq .vitrine .retrato.vazio svg { opacity: .35; }
+  .pesq .vitrine [data-solido] { position: absolute; right: 6%; top: 8%; width: 40%; aspect-ratio: 1; z-index: 1; }
+  .pesq .quem { display: flex; align-items: center; gap: 12px; margin: -26px 0 14px 12px; position: relative; z-index: 2; }
+  .pesq .quem span:last-child { padding-top: 26px; }
+  .mural.pesq h3 { font-size: clamp(20px, 1.8vw, 26px); }
+</style>
