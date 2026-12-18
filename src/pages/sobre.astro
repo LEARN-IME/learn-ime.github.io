@@ -146,12 +146,12 @@ const itensArte = [
   .hero-arte { align-self: center; width: 100%; max-width: 820px; margin: 0; display: grid; gap: 16px; }
   .arte { aspect-ratio: 4 / 3; cursor: crosshair; touch-action: pan-y; user-select: none; }
   .arte canvas { display: block; }
-  /* painel em grade fixa: o nome do item gerado corta com "…" e nada muda de linha conforme o texto */
-  /* painel em três linhas fixas (números e estado / item gerado / dica): nada pula de linha conforme o texto */
-  .hero-arte .hp-painel { grid-column: auto; grid-row: auto; padding-left: 0; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); gap: 6px 28px; } /* .hp-painel global usa colunas da página */
-  .hero-arte .df-item { grid-row: 2; grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* painel numa linha só (números, estado, item gerado) e a dica embaixo; o estado tem largura fixa e o nome do item corta com "…", então nada pula conforme o texto */
+  .hero-arte .hp-painel { grid-column: auto; grid-row: auto; padding-left: 0; display: grid; grid-template-columns: max-content max-content 18ch minmax(0, 1fr); gap: 6px 28px; } /* .hp-painel global usa colunas da página */
   .hero-arte .est { grid-row: 1; grid-column: 3; }
-  .hero-arte .hp-painel .dica { grid-row: 3; grid-column: 1 / -1; margin-left: 0; }
+  .hero-arte .df-item { grid-row: 1; grid-column: 4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero-arte .hp-painel .dica { grid-row: 2; grid-column: 1 / -1; margin-left: 0; }
+  @media (max-width: 640px) { .hero-arte .hp-painel { grid-template-columns: max-content max-content minmax(0, 1fr); } .hero-arte .df-item { grid-row: 2; grid-column: 1 / -1; } .hero-arte .hp-painel .dica { grid-row: 3; } } /* no celular não cabe: o item volta para a linha de baixo */
   /* telas médias: texto em cima (valores ao lado do parágrafo), arte larga embaixo */
   @media (min-width: 861px) and (max-width: 1240px) {
     .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
