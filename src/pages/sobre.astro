@@ -113,7 +113,7 @@ const itensArte = [
         {exMembros.map((p) => (
           <li>
             <Avatar foto={p.data.foto} nome={p.data.nome} tamanho={40} />
-            <span><b>{p.data.nome}</b><span class="mono apagado">{[p.data.papel, p.data.entrada ? `${p.data.entrada}–${p.data.saida}` : `até ${p.data.saida}`].filter(Boolean).join(" · ")}</span></span>
+            <span><b>{p.data.nome}</b><span class="mono apagado">{[p.data.papel, p.data.entrada ? `de ${p.data.entrada} até ${p.data.saida}` : `até ${p.data.saida}`].filter(Boolean).join(" · ")}</span></span>
             {p.data.agora && <span class="agora">{p.data.agora}</span>}
           </li>
         ))}

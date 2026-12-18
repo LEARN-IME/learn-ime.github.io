@@ -107,7 +107,7 @@ content:
       - { name: nome, label: Nome, type: string, required: true }
       - { name: papel, label: Curso ou área (opcional), type: string, description: "Uma linha curta embaixo do nome. Ex.: Ciência da Computação, 2024" }
       - { name: foto, label: Foto, type: image, options: { media: imagens, path: pessoas } }
-      - { name: entrada, label: Ano em que entrou (opcional), type: number, description: "Em Integrantes aparece como \"desde 2024\"; em Ex-membros, junto com o ano de saída: 2022–2025." }
+      - { name: entrada, label: Ano em que entrou (opcional), type: number, description: "Em Integrantes aparece como \"desde 2024\"; em Ex-membros, junto com o ano de saída: de 2022 até 2025." }
       - { name: saida, label: Ano em que saiu (só para ex-membros), type: number, description: "Preencha quando a pessoa deixar o grupo: ela passa de Integrantes para Ex-membros, na página Sobre." }
       - { name: agora, label: Onde está hoje (opcional), type: string, description: "Só para ex-membros. Ex.: Mestrado na Unicamp, Engenharia de ML no Nubank" }
 
