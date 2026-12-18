@@ -30,7 +30,7 @@ body:
     validations: { required: true }
   - type: input
     id: link
-    attributes: { label: Link (inscrição, página do evento ou fotos) }
+    attributes: { label: "Link (inscrição, página do evento ou fotos)" }
   - type: dropdown
     id: projeto
     attributes:
