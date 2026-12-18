@@ -24,9 +24,6 @@ const nos = [...todas].sort((a, b) => a.data.ano - b.data.ano || a.data.titulo.l
     <div class="hp-esq">
       <h1 class="titulo-pag">Hall da Fama</h1>
       <p class="lede">Competições, prêmios, publicações e bolsas de quem faz ou fez parte do LEARN.</p>
-      <div class="filtros mono" role="group" aria-label="Filtrar por categoria" hidden={todas.length === 0}>
-        {cats.map((c, i) => <button aria-pressed={String(i === 0)} data-f={c}>{c.toLowerCase()}</button>)}
-      </div>
     </div>
     <div class="hp-arte floresta" id="floresta" data-nos={JSON.stringify(nos)} role="img" aria-label="Floresta aleatória: várias árvores de decisão crescem lado a lado, da raiz para baixo; cada amostra percorre todas e a resposta vem dos votos do conjunto"></div>
     <div class="hp-painel mono">
@@ -36,6 +33,9 @@ const nos = [...todas].sort((a, b) => a.data.ano - b.data.ano || a.data.titulo.l
     </div>
   </div>
   <div class="grade" style="padding-block:clamp(44px,5.5vw,80px) clamp(64px,9vw,120px);border-top:1px solid var(--regua)">
+    <div class="filtros mono c1-6 filtros-cards" role="group" aria-label="Filtrar por categoria" hidden={todas.length === 0}>
+      {cats.map((c, i) => <button aria-pressed={String(i === 0)} data-f={c}>{c.toLowerCase()}</button>)}
+    </div>
     {d && (
       <div class="c1-6">
         <a class="destaque" href={destino(d)} data-cat={d.data.categoria}>

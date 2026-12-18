@@ -26,12 +26,6 @@ const rotulo = (t: string) => (t === "TCC" ? "TCC" : t.toLowerCase());
     <div class="hp-esq">
       <h1 class="titulo-pag">Pesquisa</h1>
       <p class="lede">Iniciação científica, TCC, mestrado e artigos de quem faz parte do grupo.</p>
-      {tipos.length > 1 && (
-        <div class="filtros mono" role="group" aria-label="Filtrar por tipo de trabalho">
-          <button aria-pressed="true" data-f="todos">todos</button>
-          {tipos.map((t) => <button aria-pressed="false" data-f={t}>{rotulo(t)}</button>)}
-        </div>
-      )}
     </div>
     <div class="hp-arte treino" id="treino" role="img" aria-label="Gráfico em ASCII de um treino: a curva de erro cai e a de acurácia sobe a cada época"><pre aria-hidden="true"></pre></div>
     <div class="hp-painel mono" aria-hidden="true">
@@ -43,6 +37,12 @@ const rotulo = (t: string) => (t === "TCC" ? "TCC" : t.toLowerCase());
 
   <section class="bloco" aria-label="Trabalhos dos membros">
     <div class="grade">
+      {tipos.length > 1 && (
+        <div class="filtros mono c1-6 filtros-cards" role="group" aria-label="Filtrar por tipo de trabalho">
+          <button aria-pressed="true" data-f="todos">todos</button>
+          {tipos.map((t) => <button aria-pressed="false" data-f={t}>{rotulo(t)}</button>)}
+        </div>
+      )}
       {pesquisas.length === 0 && (
         <div class="vazio c1-6">
           <div class="fantasma" aria-hidden="true">
