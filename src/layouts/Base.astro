@@ -62,7 +62,6 @@ const tituloCompleto = pagina === "inicio" ? titulo : `${titulo} · LEARN`;
         <li><a href={site.github}>GitHub ↗</a></li>
       </ul>
       {site.locais.map((l) => <ul class="mono local"><li><b>{l.nome}</b></li>{l.linhas.map((x) => <li>{x}</li>)}</ul>)}
-      <div class="base mono c1-6"><span>LEARN © {new Date().getFullYear()}</span></div>
     </div>
   </footer>
 
