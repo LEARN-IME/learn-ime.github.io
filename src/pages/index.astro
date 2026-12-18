@@ -28,7 +28,7 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
       <h2 class="sec c1-6" style="font-size:clamp(32px,4vw,56px)">Em curso</h2>
       <div class="agora c1-6">
         <a href={u("/reunioes")}>
-          <span class="mono apagado">encontros semanais</span>
+          <span class="rot"><span class="mono apagado">encontros semanais</span><span class="elo" aria-hidden="true"><i></i><i></i><b></b><b></b></span></span>
           <h3>{site.encontros.quando}</h3>
           <span class="sub">{site.encontros.onde}</span>
           {encontro && (
@@ -40,22 +40,22 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
           )}
           <span class="cta mono">ver mais reuniões →</span>
         </a>
-        {evento ? (
+                {evento ? (
           <a href={u("/eventos")}>
-            <span class="mono apagado">próximo evento · {dia(evento.data.data)} {mes(evento.data.data)}</span>
+            <span class="rot" style="--atraso:1.2s"><span class="mono apagado">próximo evento · {dia(evento.data.data)} {mes(evento.data.data)}</span><span class="elo" aria-hidden="true"><i></i><i></i><b></b><b></b></span></span>
             <h3>{evento.data.nome}</h3>
             <span class="sub">{evento.data.local}</span>
             <span class="cta mono">ver mais eventos →</span>
           </a>
         ) : (
           <a href={u("/eventos")} class="espera">
-            <span class="mono apagado">eventos</span>
+            <span class="rot" style="--atraso:1.2s"><span class="mono apagado">eventos</span><span class="elo" aria-hidden="true"><i></i><i></i><b></b><b></b></span></span>
             <h3>Nenhum evento marcado</h3>
             <span class="sub">Fique ligado na página de eventos: palestras e LEARN Talks são anunciadas lá.</span>
             <span class="cta mono">ver eventos →</span>
           </a>
         )}
-        {edicao ? (
+                {edicao ? (
           <a href={u(`/gradiente/${n2(edicao.data.numero)}`)} class="mini">
             <div class="mini-linha">
               <div style="width:96px"><Capa {...edicao.data} /></div>
@@ -110,17 +110,30 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
     .hero .nome p { padding-left: 0; margin-top: 22px !important; }
   }
 
-  /* uma coluna por card presente: sem evento ou sem edição, os que sobram dividem a largura */
-  .agora { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--forte); margin-top: 40px; }
-  .agora > * { padding: 18px 24px 4px; text-decoration: none; display: flex; flex-direction: column; gap: 10px; }
+  /* três cards (os de espera entram quando falta evento ou edição), ligados por uma redezinha */
+  .agora { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 48px; border-top: 1px solid var(--forte); margin-top: 40px; }
+  .agora > a { padding: 18px 0 4px; text-decoration: none; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  /* "elo": uma linha entre dois nós ligando um card ao seguinte, na altura das etiquetas, com pulsos passando
+     da esquerda para a direita (o segundo elo começa depois, como se o fluxo seguisse de card em card) */
+  .agora .rot { display: flex; align-items: center; gap: 12px; }
+  /* a linha sai da etiqueta, atravessa o vão entre as colunas e termina rente à etiqueta do card seguinte */
+  .agora .elo { position: relative; flex: 1; height: 8px; margin-right: -36px; }
+  .agora .elo::before { content: ""; position: absolute; left: 4px; right: 4px; top: 3.5px; height: 1px; background: #4d6c9e; transition: background .2s; }
+  .agora .elo i { position: absolute; top: 0; left: 0; width: 8px; height: 8px; box-sizing: border-box; border: 1.2px solid #a1b0c9; background: var(--noite); transition: background .2s, border-color .2s; }
+  .agora .elo i + i { left: auto; right: 0; }
+  .agora .elo b { position: absolute; top: 2px; left: 4px; width: 4px; height: 4px; background: var(--azul-claro); opacity: 0; animation: fluxo 2.4s linear infinite; animation-delay: var(--atraso, 0s); }
+  .agora .elo b + b { animation-delay: calc(var(--atraso, 0s) + 1.2s); }
+  @keyframes fluxo { 0% { left: 4px; opacity: 0; } 8% { opacity: 1; } 52% { opacity: 1; } 60%, 100% { left: calc(100% - 8px); opacity: 0; } }
+  @keyframes fluxo-v { 0% { top: 4px; opacity: 0; } 8% { opacity: 1; } 52% { opacity: 1; } 60%, 100% { top: calc(100% - 8px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .agora .elo b { display: none; } }
+  /* passar o mouse num card acende o elo que sai dele e o que chega nele */
+  .agora > a:hover .elo::before, .agora > a:has(+ a:hover) .elo::before { background: var(--azul-claro); }
+  .agora > a:hover .elo i, .agora > a:has(+ a:hover) .elo i { background: var(--azul); border-color: var(--azul); }
   .agora .mini-linha { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: start; }
   .agora .mini-txt { display: grid; gap: 10px; }
   /* chamada para a página de cada card, alinhada no pé de todos */
   .agora .cta { margin-top: auto; padding-top: 14px; color: var(--azul-claro); font-size: 13px; }
   .agora a:hover .cta { text-decoration: underline; text-underline-offset: 4px; }
-  /* cada card separado por um fio vertical; o primeiro encosta na margem */
-  .agora > * + * { border-left: 1px solid var(--forte); }
-  .agora > :first-child { padding-left: 0; }
   /* tema do próximo encontro, quando já está na agenda: abaixo do horário fixo, separado por um fio curto */
   .agora .prox { display: grid; gap: 4px; margin-top: 10px; }
   .agora .prox::before { content: ""; width: 32px; height: 1px; background: var(--forte); margin-bottom: 10px; }
@@ -129,6 +142,6 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
   .agora h3 { margin: 0; font: 700 clamp(22px, 2.2vw, 32px)/1.08 var(--f-display); }
   .agora a:hover h3 { color: var(--azul-claro); }
   .agora [data-solido] { width: 110px; aspect-ratio: 1; }
-  @media (max-width: 860px) { .agora { grid-auto-flow: row; } .agora > * { padding: 22px 0; } .agora > * + * { border-left: 0; border-top: 1px solid var(--forte); } #rede .entrada text { font-size: 18px; } #rede .saida text { font-size: 15px; } #rede .saida text.peso { font-size: 10.5px; } }
+  @media (max-width: 860px) { .agora { grid-template-columns: 1fr; } .agora > a { padding: 22px 0 8px; } .agora .elo { display: none; } .agora > a + a { border-top: 1px solid var(--forte); } #rede .entrada text { font-size: 18px; } #rede .saida text { font-size: 15px; } #rede .saida text.peso { font-size: 10.5px; } }
   @media (max-width: 380px) { #rede .entrada text { font-size: 16px; } #rede .saida text { font-size: 13.5px; } }
 </style>
