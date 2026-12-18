@@ -17,7 +17,7 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
     <svg id="rede" role="navigation" aria-label="Seções do site, desenhadas como as saídas de uma rede neural" data-ocultas="3,7" data-saidas={JSON.stringify(saidas)}></svg>
     <noscript><ul>{saidas.map(([n, h]) => <li><a href={h}>{n}</a></li>)}</ul></noscript>
     <div class="grade">
-      <h1 class="c1-4"><b>L</b>iga de <b>E</b>studos de <b>A</b>prendizado de Máquina e <b>R</b>edes <b>N</b>eurais</h1>
+      <h1 class="c1-4"><span class="ln"><b>L</b>iga de <b>E</b>studos de</span> <span class="ln"><b>A</b>prendizado de Máquina e <b>R</b>edes <b>N</b>eurais</span></h1>
       {site.frase && <p class="c4-6 recuo sub" style="margin:0;align-self:end">{site.frase}</p>}
     </div>
   </div>
@@ -81,6 +81,12 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
   #rede .saida:focus-visible .no { stroke: var(--papel); stroke-width: 2; }
   .hero h1 { margin: 0; font: 700 clamp(28px, 3.2vw, 48px)/1.04 var(--f-display); }
   .hero h1 b { color: var(--azul-claro); }
+  /* tela grande: o nome em duas linhas inteiras, quebrando depois de "Estudos de"; a frase desce para baixo dele */
+  @media (min-width: 1100px) {
+    .hero h1 { grid-column: 1 / -1; }
+    .hero h1 .ln { display: block; white-space: nowrap; }
+    .hero h1 + p { grid-row: 2; margin-top: 20px !important; }
+  }
 
   .agora { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--forte); margin-top: 40px; }
   .agora > * { padding: 18px 24px 0 0; text-decoration: none; display: grid; align-content: start; gap: 10px; }
