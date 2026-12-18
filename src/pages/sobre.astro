@@ -51,7 +51,6 @@ const itensArte = [
 <Base titulo="Sobre" pagina="sobre" tema="escuro">
 
   <div class="hero">
-    <p class="vertical" aria-hidden="true">LEARN</p>
     <div class="hero-texto">
       <span class="mono apagado">Sobre o grupo</span>
       <h1>Um lugar para aprender Machine Learning em rede.</h1>
@@ -141,8 +140,7 @@ const itensArte = [
 </Base>
 
 <style is:global>
-  .hero { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, .8fr) minmax(0, 1.4fr); gap: 0 4vw; padding: 40px var(--margem) 64px; min-height: min(78svh, 720px); overflow: hidden; }
-  .vertical { writing-mode: vertical-rl; transform: rotate(180deg); margin: 0; font: 700 clamp(110px, 19vh, 220px)/.8 var(--f-display); align-self: start; margin-top: 16px; } /* encostada no topo, com folga */
+  .hero { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: 0 4vw; padding: 40px var(--margem) 64px; min-height: min(78svh, 720px); overflow: hidden; }
   .hero-texto { align-self: center; max-width: 34ch; }
   .hero-texto h1 { margin: 0 0 18px; font: 700 clamp(30px, 3vw, 44px)/1.06 var(--f-display); }
   .hero-arte { align-self: center; width: 100%; max-width: 820px; margin: 0; display: grid; gap: 16px; }
@@ -156,12 +154,11 @@ const itensArte = [
   .hero-arte .hp-painel .dica { grid-row: 3; grid-column: 1 / -1; margin-left: 0; }
   /* telas médias: texto em cima (valores ao lado do parágrafo), arte larga embaixo */
   @media (min-width: 861px) and (max-width: 1240px) {
-    .hero { grid-template-columns: auto minmax(0, 1fr); min-height: 0; }
-    .vertical { grid-row: 1 / span 2; }
+    .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
     .hero-texto { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4vw; }
     .hero-texto > :not(.valores) { grid-column: 1; }
     .hero-texto .valores { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin-top: 0; }
-    .hero-arte { grid-column: 2; max-width: none; margin-top: 48px; }
+    .hero-arte { max-width: none; margin-top: 48px; }
     .arte { aspect-ratio: 16 / 9; }
   }
   .valores { margin: 32px 0 0; border-top: 1px solid var(--forte); }
@@ -199,7 +196,7 @@ const itensArte = [
   .ex b { font: 600 18px/1.15 var(--f-display); }
   .ex .agora { color: var(--sub); text-align: right; max-width: 22ch; font-size: 15px; line-height: 1.35; }
   @media (max-width: 860px) {
-    .hero { grid-template-columns: auto 1fr; } .hero-arte { grid-column: 1 / -1; margin-top: 40px; }
+    .hero { grid-template-columns: 1fr; } .hero-arte { grid-column: 1 / -1; margin-top: 40px; }
     .numeros, .pessoas, .objetivos { grid-template-columns: 1fr 1fr; } .ex { grid-template-columns: 1fr; } .ex li { grid-template-columns: auto 1fr; } .ex .agora { grid-column: 2; text-align: left; max-width: none; } .linha-tempo li { grid-template-columns: 1fr 2fr; } .linha-tempo p { grid-column: 2; }
   }
 </style>
