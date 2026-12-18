@@ -50,6 +50,23 @@ async function imagem(valor, pasta, nome) {
   }
 }
 
+// Lê o campo titulo do frontmatter. O Pages CMS grava títulos longos em várias linhas
+// (titulo: >- e o texto nas linhas seguintes, com recuo), então não basta ler uma linha.
+function tituloDoArquivo(texto) {
+  const linhas = texto.split("\n");
+  const i = linhas.findIndex((l) => /^titulo:/.test(l));
+  if (i < 0) return "";
+  const valor = linhas[i].replace(/^titulo:\s*/, "").trim();
+  if (/^[>|][+-]?$/.test(valor)) {
+    const bloco = [];
+    for (let j = i + 1; j < linhas.length && /^\s+\S|^\s*$/.test(linhas[j]) && !/^---/.test(linhas[j]); j++) bloco.push(linhas[j].trim());
+    return bloco.filter(Boolean).join(" ");
+  }
+  if (valor.startsWith('"')) { try { return JSON.parse(valor); } catch { return valor.slice(1, -1); } }
+  if (valor.startsWith("'")) return valor.slice(1, -1).replace(/''/g, "'");
+  return valor;
+}
+
 let caminho, conteudo, titulo;
 if (etiquetas.includes("evento")) {
   const data = c("Data");
@@ -68,8 +85,7 @@ if (etiquetas.includes("evento")) {
   if (tituloP) {
     const dir = "src/content/pesquisas";
     const achada = readdirSync(dir).filter((f) => f.endsWith(".md")).find((f) => {
-      const t = readFileSync(`${dir}/${f}`, "utf8").match(/^titulo:\s*["']?(.*?)["']?\s*$/m)?.[1] ?? "";
-      return slug(t) === slug(tituloP);
+      return slug(tituloDoArquivo(readFileSync(`${dir}/${f}`, "utf8"))) === slug(tituloP);
     });
     if (achada) pesquisa = achada.replace(/\.md$/, "");
     else console.warn(`Pesquisa "${tituloP}" não encontrada; o campo fica vazio para escolher no painel.`);

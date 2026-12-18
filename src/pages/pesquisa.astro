@@ -10,10 +10,11 @@ import { idPesquisa } from "../lib/pesquisas";
 const pesquisas = (await getCollection("pesquisas")).sort((a, b) => b.data.ano - a.data.ano || a.data.titulo.localeCompare(b.data.titulo, "pt-BR"));
 const formulario = `${site.github}/issues/new?template=3-pesquisa.yml`;
 // conquistas ligadas a cada pesquisa (campo opcional "pesquisa" da conquista)
-const conquistasDe = new Map<string, { titulo: string; ano: number }[]>();
+const conquistasDe = new Map<string, { texto: string; ano: number }[]>();
 (await getCollection("conquistas")).sort((a, b) => a.data.ano - b.data.ano).forEach((c) => {
   const id = idPesquisa(c.data.pesquisa); if (!id) return;
-  conquistasDe.set(id, [...(conquistasDe.get(id) ?? []), { titulo: c.data.titulo, ano: c.data.ano }]);
+  // o detalhe ("Publicado no SIBGRAPI 2025") diz mais que o título, que muitas vezes repete o do trabalho
+  conquistasDe.set(id, [...(conquistasDe.get(id) ?? []), { texto: c.data.detalhe || c.data.titulo, ano: c.data.ano }]);
 });
 // filtros: só os tipos que existem nos trabalhos, na ordem do formulário
 const ORDEM = ["Iniciação científica", "TCC", "Mestrado", "Doutorado", "Artigo", "Outro"];
@@ -72,7 +73,7 @@ const rotulo = (t: string) => (t === "TCC" ? "TCC" : t.toLowerCase());
             <div><h3>{r.data.titulo}{r.data.link && " ↗"}</h3>{r.data.orientacao && <span class="sub mono" style="font-size:12.5px">orientação {r.data.orientacao}</span>}
               {conquistasDe.has(r.id) && (
                 <ul class="cq-lig" aria-label="Conquistas deste trabalho">
-                  {conquistasDe.get(r.id)!.map((c) => <li><span class="mono">{c.ano}</span>{c.titulo}</li>)}
+                  {conquistasDe.get(r.id)!.map((c) => <li><span class="mono">{c.ano}</span><span>{c.texto}</span></li>)}
                 </ul>
               )}</div>
           </a>
@@ -159,8 +160,8 @@ bts.forEach((b) => b.addEventListener("click", () => {
   .pesq .proj { scroll-margin-top: 90px; }
   .pesq .proj:target { outline: 2px solid var(--azul-claro); outline-offset: -2px; }
   .cq-lig { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--regua); display: grid; gap: 6px; font-size: 14.5px; color: var(--sub); }
-  .cq-lig li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline; }
-  .cq-lig li::before { content: ""; width: 7px; height: 7px; background: var(--l-bebe); align-self: center; grid-row: 1; }
+  .cq-lig li { display: grid; gap: 10px; align-items: baseline; }
+  .cq-lig li::before { content: ""; width: 7px; height: 7px; background: var(--l-bebe); align-self: start; margin-top: .55em; grid-row: 1; }
   .cq-lig li { grid-template-columns: 7px auto 1fr; }
   .cq-lig .mono { font-size: 12px; color: var(--azul-claro); }
 
