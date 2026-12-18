@@ -22,7 +22,9 @@
     const mg = el("g", { class: "entrada" }), lt = el("text", {}, mg);
     const letra = Math.max(...camadas[0].map((c) => { lt.textContent = c; return lt.getComputedTextLength(); }));
     mg.remove();
-    const esq = estreito ? letra + dx + 16 : .1 * W, dir = Math.max(estreito ? 0 : .22 * W, rotulo + dx + (estreito ? 18 : 6));
+    const esq = estreito ? letra + dx + 16 : .1 * W;
+    // no desktop, a sobra depois dos nomes das páginas é a mesma que antes das letras: a rede fica centrada
+    const dir = estreito ? rotulo + dx + 18 : rotulo + dx + (esq - dx - letra);
     const xs = camadas.map((_, i) => esq + (W - esq - dir) * i / U);
     const t = estreito ? .75 : 1; // nós menores no celular
     // cada camada ocupa uma altura proporcional ao número de nós: camadas estreitas ficam compactas no centro

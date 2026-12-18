@@ -2,6 +2,7 @@
 // Moldura comum: cabeçalho, colunas da grade, rodapé e scripts.
 import "../styles/global.css";
 import logo from "../assets/marca/learn.svg?raw";
+import logoAnel from "../assets/marca/learn-anel.svg?raw";
 import site from "../data/site.json";
 import { u } from "../lib/util";
 
@@ -53,14 +54,15 @@ const tituloCompleto = pagina === "inicio" ? titulo : `${titulo} · LEARN`;
 
   <footer class="rod">
     <div class="grade">
-      <p class="g c1-3">{site.nome}</p>
+      <a class="g c1-3" href={u("/")} aria-label={`${site.nome}, início`} set:html={logoAnel} />
       <ul class="mono">
         <li><a href={site.instagram}>Instagram ↗</a></li>
+        {site.linkedin && <li><a href={site.linkedin}>LinkedIn ↗</a></li>}
         <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
         <li><a href={site.github}>GitHub ↗</a></li>
       </ul>
       {site.locais.map((l) => <ul class="mono local"><li><b>{l.nome}</b></li>{l.linhas.map((x) => <li>{x}</li>)}</ul>)}
-      <div class="base mono c1-6"><span>LEARN © {new Date().getFullYear()}</span><a href={site.github}>editar este site ↗</a></div>
+      <div class="base mono c1-6"><span>LEARN © {new Date().getFullYear()}</span></div>
     </div>
   </footer>
 

@@ -97,6 +97,8 @@ const edicoes = defineCollection({
     data: z.coerce.date(),
     capa: z.enum(["noite", "papel", "azul"]),
     pdf: z.string(),
+    // arte real da capa (opcional): quando vazia, o site desenha a capa animada a partir dos campos acima
+    capa_imagem: z.string().optional(),
     secoes: z.object({ panorama: materia, horizonte: materia, fronteira: materia, perspectiva: materia }),
   }),
 });

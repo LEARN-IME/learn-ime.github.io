@@ -224,6 +224,7 @@ content:
             - { value: papel, label: Papel }
             - { value: azul, label: Azul }
       - { name: pdf, label: PDF da edição, type: file, required: true, options: { media: pdfs } }
+      - { name: capa_imagem, label: Imagem da capa (opcional), type: image, description: "A arte real da capa, em pé (proporção 2:3). Se ficar vazio, o site desenha a capa animada com a palavra vertical, a chamada e a cor escolhidas acima.", options: { media: imagens, path: gradiente } }
       - name: secoes
         label: As 4 seções
         type: object
@@ -336,6 +337,7 @@ content:
       - { name: frase, label: Frase da página inicial, type: text }
       - { name: email, label: E-mail, type: string }
       - { name: instagram, label: Instagram (link), type: string }
+      - { name: linkedin, label: LinkedIn (link), type: string, description: "Se ficar vazio, o LinkedIn não aparece no rodapé." }
       - { name: github, label: GitHub (link), type: string }
       - { name: inscricao, label: Link do formulário de inscrição, type: string }
       - name: encontros

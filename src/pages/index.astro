@@ -8,7 +8,10 @@ import { u, ddmm, dia, mes, n2 } from "../lib/util";
 
 const hoje = new Date();
 const encontro = (await getCollection("encontros")).filter((e) => e.data.data >= hoje).sort((a, b) => +a.data.data - +b.data.data)[0];
-const evento = (await getCollection("eventos")).filter((e) => e.data.data >= hoje).sort((a, b) => +a.data.data - +b.data.data)[0];
+// próximo evento; se não houver nenhum marcado, o último que aconteceu, para o card não sumir
+const eventos = (await getCollection("eventos")).sort((a, b) => +a.data.data - +b.data.data);
+const proximo = eventos.find((e) => e.data.data >= hoje);
+const evento = proximo ?? eventos.at(-1);
 const edicao = (await getCollection("edicoes")).sort((a, b) => b.data.numero - a.data.numero)[0];
 const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/eventos"], ["Projetos", "/projetos"], ["Pesquisa", "/pesquisa"], ["Conquistas", "/conquistas"], ["Gradiente", "/gradiente"], ["Participe", "/participe"]].map(([n, h]) => [n, u(h)]);
 ---
@@ -24,36 +27,40 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
 
   <section class="bloco" style="padding-top:56px">
     <div class="grade">
-      <h2 class="sec c1-6" style="font-size:clamp(32px,4vw,56px)">Agora</h2>
+      <h2 class="sec c1-6" style="font-size:clamp(32px,4vw,56px)">Em curso</h2>
       <div class="agora c1-6">
-        {encontro ? (
-          <a href={u("/reunioes#agenda")}>
-            <span class="mono apagado">próximo encontro · {ddmm(encontro.data.data)}</span>
-            <h3>{encontro.data.tema}</h3>
-            <span class="sub">{encontro.data.quem} · {encontro.data.local}</span>
-          </a>
-        ) : (
-          <a href={u("/reunioes")}>
-            <span class="mono apagado">encontros semanais</span>
-            <h3>{site.encontros.quando}</h3>
-            <span class="sub">{site.encontros.onde}</span>
-          </a>
-        )}
+        <a href={u("/reunioes")}>
+          <span class="mono apagado">encontros semanais</span>
+          <h3>{site.encontros.quando}</h3>
+          <span class="sub">{site.encontros.onde}</span>
+          {encontro && (
+            <span class="prox">
+              <span class="mono apagado">próximo tema · {ddmm(encontro.data.data)}</span>
+              <span class="tema">{encontro.data.tema}</span>
+              <span class="sub">{encontro.data.quem}</span>
+            </span>
+          )}
+          <span class="cta mono">ver mais reuniões →</span>
+        </a>
         {evento && (
           <a href={u("/eventos")}>
-            <span class="mono apagado">próximo evento · {dia(evento.data.data)} {mes(evento.data.data)}</span>
+            <span class="mono apagado">{proximo ? "próximo evento" : "último evento"} · {dia(evento.data.data)} {mes(evento.data.data)}</span>
             <h3>{evento.data.nome}</h3>
             <span class="sub">{evento.data.local}</span>
+            <span class="cta mono">ver mais eventos →</span>
           </a>
         )}
         {edicao && (
           <a href={u(`/gradiente/${n2(edicao.data.numero)}`)} class="mini">
-            <div style="width:96px"><Capa {...edicao.data} /></div>
-            <div style="display:grid;gap:10px;align-content:start">
-              <span class="mono apagado">Gradiente · nº {n2(edicao.data.numero)}</span>
-              <h3>{edicao.data.chamada}</h3>
-              <Secs />
+            <div class="mini-linha">
+              <div style="width:96px"><Capa {...edicao.data} /></div>
+              <div class="mini-txt">
+                <span class="mono apagado">Gradiente · nº {n2(edicao.data.numero)}</span>
+                <h3>{edicao.data.chamada}</h3>
+                <Secs />
+              </div>
             </div>
+            <span class="cta mono">ler a edição →</span>
           </a>
         )}
       </div>
@@ -88,12 +95,25 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
     .hero h1 + p { grid-column: 1 / -1; grid-row: 2; padding-left: 0; margin-top: 18px !important; }
   }
 
-  .agora { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--forte); margin-top: 40px; }
-  .agora > * { padding: 18px 24px 0 0; text-decoration: none; display: grid; align-content: start; gap: 10px; }
+  /* uma coluna por card presente: sem evento ou sem edição, os que sobram dividem a largura */
+  .agora { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--forte); margin-top: 40px; }
+  .agora > * { padding: 18px 24px 4px; text-decoration: none; display: flex; flex-direction: column; gap: 10px; }
+  .agora .mini-linha { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: start; }
+  .agora .mini-txt { display: grid; gap: 10px; }
+  /* chamada para a página de cada card, alinhada no pé de todos */
+  .agora .cta { margin-top: auto; padding-top: 14px; color: var(--azul-claro); font-size: 13px; }
+  .agora a:hover .cta { text-decoration: underline; text-underline-offset: 4px; }
+  /* cada card separado por um fio vertical; o primeiro encosta na margem */
+  .agora > * + * { border-left: 1px solid var(--forte); }
+  .agora > :first-child { padding-left: 0; }
+  /* tema do próximo encontro, quando já está na agenda: abaixo do horário fixo, separado por um fio curto */
+  .agora .prox { display: grid; gap: 4px; margin-top: 10px; }
+  .agora .prox::before { content: ""; width: 32px; height: 1px; background: var(--forte); margin-bottom: 10px; }
+  .agora .tema { font: 600 18px/1.25 var(--f-display); }
+  .agora a:hover .tema { color: var(--azul-claro); }
   .agora h3 { margin: 0; font: 700 clamp(22px, 2.2vw, 32px)/1.08 var(--f-display); }
   .agora a:hover h3 { color: var(--azul-claro); }
-  .mini { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: start; }
   .agora [data-solido] { width: 110px; aspect-ratio: 1; }
-  @media (max-width: 860px) { .agora { grid-template-columns: 1fr; gap: 28px; } #rede .entrada text { font-size: 18px; } #rede .saida text { font-size: 15px; } #rede .saida text.peso { font-size: 10.5px; } }
+  @media (max-width: 860px) { .agora { grid-auto-flow: row; } .agora > * { padding: 22px 0; } .agora > * + * { border-left: 0; border-top: 1px solid var(--forte); } #rede .entrada text { font-size: 18px; } #rede .saida text { font-size: 15px; } #rede .saida text.peso { font-size: 10.5px; } }
   @media (max-width: 380px) { #rede .entrada text { font-size: 16px; } #rede .saida text { font-size: 13.5px; } }
 </style>
