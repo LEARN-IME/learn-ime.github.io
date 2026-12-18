@@ -2,7 +2,7 @@
 titulo: >-
   Detection of Retinal Anatomical Structures and its Application to Image
   Quality Assessment
-quem: Rodrigo Michelassi, Nina Hirata
+quem: Rodrigo Michelassi
 ano: 2025
 categoria: Publicação
 detalhe: Publicado no SIBGRAPI 2025, Workshop of Undergraduate Works
