@@ -152,6 +152,8 @@ const itensArte = [
     .hero { min-height: 0; align-items: stretch; }
     .hero-arte { align-self: stretch; grid-template-rows: minmax(0, 1fr) auto; }
     .arte { aspect-ratio: auto; min-height: 0; }
+    .hero-texto { padding-top: 32px; } /* desce o texto até o começo da barra de progresso da arte (10% da altura do canvas) */
+    .hero-arte .hp-painel { padding-bottom: 14px; border-bottom: 1px solid var(--regua); } /* fecha numa régua na mesma altura da última régua do texto */
   }
   /* painel numa linha só (números, estado, item gerado) e a dica embaixo; o estado tem largura fixa e o nome do item corta com "…", então nada pula conforme o texto */
   .hero-arte .hp-painel { grid-column: auto; grid-row: auto; padding-left: 0; display: grid; grid-template-columns: max-content max-content max-content minmax(0, 1fr); gap: 6px 28px; } /* .hp-painel global usa colunas da página */
@@ -159,6 +161,7 @@ const itensArte = [
   .hero-arte .est { display: grid; } .hero-arte .est > span { grid-area: 1 / 1; visibility: hidden; } .hero-arte .est > .on { visibility: visible; }
   .hero-arte .df-item { grid-row: 1; grid-column: 4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hero-arte .hp-painel .dica { grid-row: 2; grid-column: 1 / -1; margin-left: 0; }
+  .hero-arte .hp-painel > span { white-space: nowrap; min-width: 0; } .hero-arte .hp-painel .dica { overflow: hidden; text-overflow: ellipsis; } /* nenhuma linha da legenda quebra, em nenhum navegador: o que não couber corta com "…" */
   @media (max-width: 640px) { .hero-arte .hp-painel { grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: 18px; } .hero-arte .df-item { grid-row: 2; grid-column: 1 / -1; } .hero-arte .hp-painel .dica { grid-row: 3; } } /* no celular não cabe: o item volta para a linha de baixo */
   @media (max-width: 420px) { .hero-arte .est { grid-row: 2; grid-column: 1 / -1; } .hero-arte .df-item { grid-row: 3; } .hero-arte .hp-painel .dica { grid-row: 4; } } /* celular estreito: o estado também ganha linha própria */
   /* telas médias: texto em cima (valores ao lado do parágrafo), arte larga embaixo */
