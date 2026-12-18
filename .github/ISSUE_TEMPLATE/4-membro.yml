@@ -15,7 +15,10 @@ body:
     attributes: { label: Curso ou área (opcional), description: "Uma linha curta embaixo do nome.", placeholder: "ex.: Ciência da Computação, 2024" }
   - type: textarea
     id: foto
-    attributes: { label: Foto, description: "Arraste uma foto para cá (opcional). Ela aparece recortada em círculo; sem foto, o site mostra suas iniciais." }
+    attributes:
+      label: Foto
+      description: "Opcional. Ela aparece recortada em círculo; sem foto, o site mostra suas iniciais."
+      placeholder: "Clique em 'Paste, drop, or click to add files' abaixo ou arraste a foto para cá."
   - type: checkboxes
     id: autorizacao
     attributes:
