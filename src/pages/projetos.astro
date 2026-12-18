@@ -11,7 +11,7 @@ const grupos = projetos.slice(0, 6).map((p, i) => ({ nome: p.data.nome, href: u(
 const mCols = Math.min(Math.max(projetos.length, 1), 4);
 ---
 <Base titulo="Projetos" pagina="projetos" tema="escuro">
-  <div class="grade hp">
+  <div class="grade hp hp-proj">
     <div class="hp-esq">
       <h1 class="titulo-pag">Projetos</h1>
       <p class="lede">O que o grupo constrói junto: séries que voltam todo semestre e projetos feitos uma vez.</p>
@@ -128,6 +128,10 @@ const mCols = Math.min(Math.max(projetos.length, 1), 4);
 
 <style is:global>
   .latente { cursor: crosshair; aspect-ratio: 13 / 10; }
+  /* a arte cabe na tela junto com o começo do mural: largura presa à altura da janela */
+  .hp-proj { padding-top: clamp(32px, 4vw, 64px); }
+  .hp-proj .latente { width: min(100%, 58vh); justify-self: center; margin-bottom: 12px; }
+  @media (max-width: 860px) { .hp-proj .latente { width: 100%; } }
   .latente svg { width: 100%; height: 100%; display: block; overflow: visible; }
   .latente .pt { fill: #3a5a8c; opacity: .55; transition: fill .35s, opacity .35s; }
   .latente .pt.on { opacity: .95; }
