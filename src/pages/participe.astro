@@ -82,7 +82,8 @@ const T = { intro: bruto.intro ?? "", motivos: bruto.motivos ?? [], passos: brut
   .arte { width: min(100%, 540px); aspect-ratio: 1; justify-self: start; align-self: center; margin-block: -60px; }
   /* tesseract ao lado do título e do texto, para não abrir um vão entre os dois */
   .abertura .arte { grid-row: 1 / span 2; }
-  .abertura .titulo-pag { grid-row: 1; align-self: end; }
+  .abertura { grid-template-rows: auto 1fr; }
+  .abertura .titulo-pag { grid-row: 1; align-self: start; }
   .abertura .lede { grid-row: 2; align-self: start; }
   @media (max-width: 860px) { .abertura .titulo-pag, .abertura .lede { grid-row: auto; } .passos, .motivos, .contato { grid-template-columns: 1fr; gap: 24px; } .arte { display: none; } }
 </style>
