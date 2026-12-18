@@ -1,3 +1,5 @@
-# Integrantes do LEARN, todos no mesmo nível (o site ordena por nome). Edite pelo painel (Pages CMS) ou aqui. O campo id só precisa ser único.
-# Quem saiu do grupo ganha o campo saida (ano) e, se quiser, agora (onde está hoje): passa a aparecer em Ex-membros.
-[]
+- id: rodrigo-michelassi
+  nome: Rodrigo Michelassi
+  papel: Ciência da Computação, 2022
+  saida: 2026
+  agora: Mestrado em Ciência da Computação na USP, Engenheiro de Software na Uber
