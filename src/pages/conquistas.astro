@@ -232,9 +232,7 @@ const nos = [...todas].sort((a, b) => a.data.ano - b.data.ano || a.data.titulo.l
   .tag { display: inline-flex; align-items: center; gap: 8px; }
 
   /* floresta aleatória */
-  .floresta { aspect-ratio: 4 / 3; cursor: pointer; margin-bottom: 28px; }
-  /* a abertura tem a altura do conteúdo: sem vão no topo quando a tela é mais baixa ou estreita */
-  .hp:has(.floresta) { min-height: 0; padding-top: clamp(48px, 6vw, 96px); }
+  .floresta { aspect-ratio: 4 / 3; cursor: pointer; }
   .floresta svg { width: 100%; height: 100%; display: block; overflow: visible; }
   .floresta .ar { stroke: #7d8aa5; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-dasharray: 2; stroke-dashoffset: 2; transition: stroke-dashoffset .6s cubic-bezier(.16,1,.3,1), stroke .2s, stroke-width .2s; }
   .floresta .ar.on { stroke-dashoffset: 0; }
