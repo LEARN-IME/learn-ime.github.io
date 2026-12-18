@@ -2,7 +2,7 @@
 titulo: >-
   Detection of Retinal Anatomical Structures and its Application to Image
   Quality Assessment
-autores: Rodrigo Michelassi
+autores: Rodrigo Michelassi, Nina Hirata
 tipo: Iniciação científica
 orientacao: Nina Hirata
 ano: 2025
