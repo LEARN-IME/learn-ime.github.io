@@ -78,8 +78,21 @@ if (etiquetas.includes("evento")) {
   caminho = `src/content/pesquisas/${base}.md`;
   conteudo = `---\n${yaml(fm)}\n---\n${c("Resumo") ? c("Resumo") + "\n" : ""}`;
   titulo = `Pesquisa: ${fm.titulo}`;
+} else if (etiquetas.includes("membro")) {
+  // pessoas.yml é uma lista única: acrescenta um item no fim, com id que ainda não exista.
+  caminho = "src/content/pessoas.yml";
+  const atual = readFileSync(caminho, "utf8");
+  const ids = new Set([...atual.matchAll(/^\s*-?\s*id:\s*["']?([^"'\s#]+)/gm)].map((m) => m[1]));
+  let id = slug(c("Nome"));
+  if (ids.has(id)) id = `${id}-${num}`;
+  const fm = { id, nome: c("Nome"), papel: c("Curso ou área (opcional)"), foto: await imagem(c("Foto"), "pessoas", id) };
+  const item = yaml(fm).split("\n").map((l, i) => (i ? "  " : "- ") + l).join("\n");
+  // o arquivo começa como "[]" (lista vazia em uma linha): troca por lista em blocos
+  const base = atual.replace(/^\[\]\s*$/m, "").replace(/\s*$/, "\n");
+  conteudo = `${base}${item}\n`;
+  titulo = `Integrante: ${fm.nome}`;
 } else {
-  throw new Error("Esta issue não tem as etiquetas evento, conquista ou pesquisa.");
+  throw new Error("Esta issue não tem as etiquetas evento, conquista, pesquisa ou membro.");
 }
 
 writeFileSync(caminho, conteudo);

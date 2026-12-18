@@ -1,0 +1,25 @@
+name: Novo integrante
+description: Entrou no LEARN? Adicione seu nome e foto à página Sobre.
+title: "[Integrante] "
+labels: [conteúdo, membro]
+body:
+  - type: markdown
+    attributes:
+      value: "Preencha os campos abaixo. Quando alguém da diretoria aplicar a etiqueta **aprovado**, o site cria um pull request com você na lista de integrantes."
+  - type: input
+    id: nome
+    attributes: { label: Nome, description: "Como você quer aparecer no site." }
+    validations: { required: true }
+  - type: input
+    id: papel
+    attributes: { label: Curso ou área (opcional), description: "Uma linha curta embaixo do nome.", placeholder: "ex.: Ciência da Computação, 2024" }
+  - type: textarea
+    id: foto
+    attributes: { label: Foto, description: "Arraste uma foto para cá (opcional). Ela aparece recortada em círculo; sem foto, o site mostra suas iniciais." }
+  - type: checkboxes
+    id: autorizacao
+    attributes:
+      label: Autorização
+      options:
+        - label: Autorizo meu nome e minha foto na página Sobre do site.
+          required: true

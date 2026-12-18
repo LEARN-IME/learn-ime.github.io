@@ -1,4 +1,4 @@
-# Quando alguém da diretoria aplica a etiqueta "aprovado" numa issue de evento, conquista ou pesquisa,
+# Quando alguém da diretoria aplica a etiqueta "aprovado" numa issue de evento, conquista, pesquisa ou integrante,
 # este workflow gera o arquivo de conteúdo e abre um pull request. Revise e faça o merge: o site atualiza sozinho.
 name: Issue aprovada vira conteúdo
 
