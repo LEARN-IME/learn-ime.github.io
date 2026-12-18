@@ -191,7 +191,7 @@ body.claro .acao.cheia:hover { background: var(--azul-texto, var(--azul)); color
 .rod .g svg { display: block; width: 100%; height: auto; }
 .rod .g { grid-row: 1; }
 /* links (2 × 2) e endereços juntos, encostados na margem direita, sem se espalhar pela largura */
-.rod .blocos { grid-column: 2 / 6; grid-row: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 14px clamp(40px, 5vw, 80px); padding-left: 14px; }
+.rod .blocos { grid-column: 2 / 6; grid-row: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 14px clamp(64px, 10vw, 190px); padding-left: 14px; }
 .rod ul { list-style: none; margin: 0; padding: 0; display: grid; row-gap: 2px; font-size: 11.5px; line-height: 1.4; }
 .rod li { white-space: nowrap; }
 .rod .links { grid-template-rows: repeat(2, auto); grid-auto-flow: column; column-gap: 20px; }
