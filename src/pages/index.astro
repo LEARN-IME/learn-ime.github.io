@@ -17,7 +17,7 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
   <div class="hero">
     <svg id="rede" role="navigation" aria-label="Seções do site, desenhadas como as saídas de uma rede neural" data-ocultas="3,7" data-saidas={JSON.stringify(saidas)}></svg>
     <noscript><ul>{saidas.map(([n, h]) => <li><a href={h}>{n}</a></li>)}</ul></noscript>
-    <div class="grade">
+    <div class="grade nome">
       <h1 class="c1-4"><span class="ln"><b>L</b>iga de <b>E</b>studos de <b>A</b>prendizado</span> <span class="ln">de Máquina e <b>R</b>edes <b>N</b>eurais</span></h1>
       {site.frase && <p class="c4-6 recuo sub" style="margin:0;align-self:end">{site.frase}</p>}
     </div>
@@ -40,15 +40,22 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
           )}
           <span class="cta mono">ver mais reuniões →</span>
         </a>
-        {evento && (
+        {evento ? (
           <a href={u("/eventos")}>
             <span class="mono apagado">próximo evento · {dia(evento.data.data)} {mes(evento.data.data)}</span>
             <h3>{evento.data.nome}</h3>
             <span class="sub">{evento.data.local}</span>
             <span class="cta mono">ver mais eventos →</span>
           </a>
+        ) : (
+          <a href={u("/eventos")} class="espera">
+            <span class="mono apagado">eventos</span>
+            <h3>Nenhum evento marcado</h3>
+            <span class="sub">Fique ligado na página de eventos: palestras e LEARN Talks são anunciadas lá.</span>
+            <span class="cta mono">ver eventos →</span>
+          </a>
         )}
-        {edicao && (
+        {edicao ? (
           <a href={u(`/gradiente/${n2(edicao.data.numero)}`)} class="mini">
             <div class="mini-linha">
               <div style="width:96px"><Capa {...edicao.data} /></div>
@@ -59,6 +66,13 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
               </div>
             </div>
             <span class="cta mono">ler a edição →</span>
+          </a>
+        ) : (
+          <a href={u("/gradiente")} class="espera">
+            <span class="mono apagado">Gradiente</span>
+            <h3>A newsletter do LEARN</h3>
+            <span class="sub">A primeira edição sai em breve. Fique ligado na página da Gradiente.</span>
+            <span class="cta mono">conhecer a Gradiente →</span>
           </a>
         )}
       </div>
@@ -86,11 +100,14 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
   #rede .saida:focus-visible .no { stroke: var(--papel); stroke-width: 2; }
   .hero h1 { margin: 0; font: 700 clamp(28px, 3.2vw, 48px)/1.04 var(--f-display); }
   .hero h1 b { color: var(--azul-claro); }
-  /* tela grande: o nome em duas linhas, quebrando antes de "de Máquina"; a frase logo abaixo, alinhada com o nome */
-  @media (min-width: 1100px) {
-    .hero h1 { font-size: clamp(28px, 3.2vw, 60px); }
-    .hero h1 .ln { display: block; white-space: nowrap; }
-    .hero h1 + p { grid-column: 1 / -1; grid-row: 2; padding-left: 0; margin-top: 18px !important; }
+  /* tela grande: duas colunas, o nome à esquerda (colunas 1–2 da grade) e a rede à direita (3–5) */
+  @media (min-width: 1000px) {
+    .hero { grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr; align-items: center; padding: 24px var(--margem) 40px; }
+    .hero > .nome { grid-column: 1 / 3; grid-row: 1; display: block; padding: 0 24px 0 0; }
+    .hero #rede { grid-column: 3 / 6; grid-row: 1; height: min(calc(100svh - 61px - 64px), 720px); }
+    .hero h1 { font-size: clamp(34px, 3.4vw, 56px); line-height: 1.06; text-wrap: balance; }
+    .hero h1 .ln { display: inline; }
+    .hero .nome p { padding-left: 0; margin-top: 22px !important; }
   }
 
   /* uma coluna por card presente: sem evento ou sem edição, os que sobram dividem a largura */

@@ -184,8 +184,8 @@ body.claro .acao.cheia:hover { background: var(--azul-texto, var(--azul)); color
 
 /* ---------- rodapé ---------- */
 .rod { background: var(--barra); border-top: 1px solid var(--regua); padding-block: 22px 12px; position: relative; z-index: 1; }
-/* logo centralizada no espaço vazio à esquerda dos textos, na altura do bloco de texto */
-.rod .g { display: block; width: clamp(130px, 11vw, 170px); color: var(--fg); justify-self: center; align-self: center; }
+/* logo encostada na margem esquerda, centrada na altura do bloco de texto */
+.rod .g { display: block; width: clamp(130px, 11vw, 170px); color: var(--fg); justify-self: start; align-self: center; }
 .rod .g svg { display: block; width: 100%; height: auto; }
 .rod ul { list-style: none; margin: 0; padding: 0 0 0 14px; display: grid; gap: 6px; align-content: start; }
 .rod .local b { font-weight: 500; color: var(--fg); }
