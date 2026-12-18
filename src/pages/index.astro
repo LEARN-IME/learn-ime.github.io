@@ -8,10 +8,8 @@ import { u, ddmm, dia, mes, n2 } from "../lib/util";
 
 const hoje = new Date();
 const encontro = (await getCollection("encontros")).filter((e) => e.data.data >= hoje).sort((a, b) => +a.data.data - +b.data.data)[0];
-// próximo evento; se não houver nenhum marcado, o último que aconteceu, para o card não sumir
-const eventos = (await getCollection("eventos")).sort((a, b) => +a.data.data - +b.data.data);
-const proximo = eventos.find((e) => e.data.data >= hoje);
-const evento = proximo ?? eventos.at(-1);
+// só o próximo evento futuro; sem nenhum marcado, o card some e os outros dividem a largura
+const evento = (await getCollection("eventos")).filter((e) => e.data.data >= hoje).sort((a, b) => +a.data.data - +b.data.data)[0];
 const edicao = (await getCollection("edicoes")).sort((a, b) => b.data.numero - a.data.numero)[0];
 const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/eventos"], ["Projetos", "/projetos"], ["Pesquisa", "/pesquisa"], ["Conquistas", "/conquistas"], ["Gradiente", "/gradiente"], ["Participe", "/participe"]].map(([n, h]) => [n, u(h)]);
 ---
@@ -44,7 +42,7 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
         </a>
         {evento && (
           <a href={u("/eventos")}>
-            <span class="mono apagado">{proximo ? "próximo evento" : "último evento"} · {dia(evento.data.data)} {mes(evento.data.data)}</span>
+            <span class="mono apagado">próximo evento · {dia(evento.data.data)} {mes(evento.data.data)}</span>
             <h3>{evento.data.nome}</h3>
             <span class="sub">{evento.data.local}</span>
             <span class="cta mono">ver mais eventos →</span>
