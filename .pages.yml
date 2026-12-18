@@ -317,7 +317,7 @@ content:
         label: Gradiente
         type: object
         fields:
-          - { name: sobre, label: Frequência e tema da newsletter, type: text }
+          - { name: sobre, label: Texto de abertura (ao lado da logo), type: text, description: "Aparece inteiro no topo da página da Gradiente." }
           - name: secoes
             label: O que cada seção cobre
             type: object

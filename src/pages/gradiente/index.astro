@@ -19,7 +19,7 @@ const logo = escada.replace('role="img" aria-label="Gradiente"', 'aria-hidden="t
     <h1 class="escada c1-4"><span class="sr">Gradiente</span><span set:html={logo} /></h1>
     <div class="simbolo c4-6" set:html={simbolo} />
     <div class="c4-6 recuo" style="align-self:end;grid-row:2">
-      <p class="lede">A newsletter do LEARN.{T.sobre && ` ${T.sobre}`} Cada edição tem quatro seções fixas.</p>
+      {T.sobre && <p class="lede">{T.sobre}</p>}
       {anos.length > 1 && (
         <div class="filtros mono" role="group" aria-label="Filtrar por ano">
           <button aria-pressed="true" data-ano="todos">todas</button>
