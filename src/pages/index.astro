@@ -28,7 +28,7 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
       <h2 class="sec c1-6" style="font-size:clamp(32px,4vw,56px)">Em curso</h2>
       <div class="agora c1-6">
         <a href={u("/reunioes")}>
-          <span class="rot"><span class="mono apagado">encontros semanais</span><span class="elo" aria-hidden="true"><i></i><i></i><b></b><b></b></span></span>
+          <span class="rot"><span class="mono apagado sinal">encontros semanais</span><span class="elo" aria-hidden="true"><i></i><i></i><b></b></span></span>
           <h3>{site.encontros.quando}</h3>
           <span class="sub">{site.encontros.onde}</span>
           {encontro && (
@@ -42,14 +42,14 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
         </a>
                 {evento ? (
           <a href={u("/eventos")}>
-            <span class="rot" style="--atraso:1.2s"><span class="mono apagado">próximo evento · {dia(evento.data.data)} {mes(evento.data.data)}</span><span class="elo" aria-hidden="true"><i></i><i></i><b></b><b></b></span></span>
+            <span class="rot" style="--atraso:1.4s"><span class="mono apagado sinal" style="--t:1.4s">próximo evento · {dia(evento.data.data)} {mes(evento.data.data)}</span><span class="elo" aria-hidden="true"><i></i><i></i><b></b></span></span>
             <h3>{evento.data.nome}</h3>
             <span class="sub">{evento.data.local}</span>
             <span class="cta mono">ver mais eventos →</span>
           </a>
         ) : (
           <a href={u("/eventos")} class="espera">
-            <span class="rot" style="--atraso:1.2s"><span class="mono apagado">eventos</span><span class="elo" aria-hidden="true"><i></i><i></i><b></b><b></b></span></span>
+            <span class="rot" style="--atraso:1.4s"><span class="mono apagado sinal" style="--t:1.4s">eventos</span><span class="elo" aria-hidden="true"><i></i><i></i><b></b></span></span>
             <h3>Nenhum evento marcado</h3>
             <span class="sub">Fique ligado na página de eventos: os próximos aparecem lá assim que forem marcados.</span>
             <span class="cta mono">ver eventos →</span>
@@ -60,7 +60,7 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
             <div class="mini-linha">
               <div style="width:96px"><Capa {...edicao.data} /></div>
               <div class="mini-txt">
-                <span class="mono apagado">Gradiente · nº {n2(edicao.data.numero)}</span>
+                <span class="mono apagado sinal" style="--t:2.8s">Gradiente · nº {n2(edicao.data.numero)}</span>
                 <h3>{edicao.data.chamada}</h3>
                 <Secs />
               </div>
@@ -69,7 +69,7 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
           </a>
         ) : (
           <a href={u("/gradiente")} class="espera">
-            <span class="mono apagado">Gradiente</span>
+            <span class="mono apagado sinal" style="--t:2.8s">Gradiente</span>
             <h3>A newsletter do LEARN</h3>
             <span class="sub">A primeira edição sai em breve. Fique ligado na página da Gradiente.</span>
             <span class="cta mono">conhecer a Gradiente →</span>
@@ -113,19 +113,24 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
   /* três cards (os de espera entram quando falta evento ou edição), ligados por uma redezinha */
   .agora { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 48px; border-top: 1px solid var(--forte); margin-top: 40px; }
   .agora > a { padding: 18px 0 4px; text-decoration: none; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  /* "elo": uma linha entre dois nós ligando um card ao seguinte, na altura das etiquetas, com pulsos passando
-     da esquerda para a direita (o segundo elo começa depois, como se o fluxo seguisse de card em card) */
+  /* "elo": uma linha entre dois nós ligando um card ao seguinte, na altura das etiquetas */
   .agora .rot { display: flex; align-items: center; gap: 12px; }
   /* a linha sai da etiqueta, atravessa o vão entre as colunas e termina rente à etiqueta do card seguinte */
   .agora .elo { position: relative; flex: 1; height: 8px; margin-right: -36px; }
   .agora .elo::before { content: ""; position: absolute; left: 4px; right: 4px; top: 3.5px; height: 1px; background: #4d6c9e; transition: background .2s; }
   .agora .elo i { position: absolute; top: 0; left: 0; width: 8px; height: 8px; box-sizing: border-box; border: 1.2px solid #a1b0c9; background: var(--noite); transition: background .2s, border-color .2s; }
   .agora .elo i + i { left: auto; right: 0; }
-  .agora .elo b { position: absolute; top: 2px; left: 4px; width: 4px; height: 4px; background: var(--azul-claro); opacity: 0; animation: fluxo 2.4s linear infinite; animation-delay: var(--atraso, 0s); }
-  .agora .elo b + b { animation-delay: calc(var(--atraso, 0s) + 1.2s); }
-  @keyframes fluxo { 0% { left: 4px; opacity: 0; } 8% { opacity: 1; } 52% { opacity: 1; } 60%, 100% { left: calc(100% - 8px); opacity: 0; } }
-  @keyframes fluxo-v { 0% { top: 4px; opacity: 0; } 8% { opacity: 1; } 52% { opacity: 1; } 60%, 100% { top: calc(100% - 8px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .agora .elo b { display: none; } }
+  /* carga contínua: um pulso sai das reuniões, chega em eventos (a etiqueta e os nós acendem) e segue para a
+     Gradiente. Cada trecho leva 1,4 s e sai uma carga nova a cada 1,8 s, então há duas no caminho ao mesmo tempo. */
+  .agora { --ciclo: 1.8s; }
+  .agora .elo b { position: absolute; top: 2px; left: 4px; width: 4px; height: 4px; background: var(--azul-claro); opacity: 0; animation: fluxo var(--ciclo) linear infinite; animation-delay: var(--atraso, 0s); }
+  .agora .elo i { animation: no var(--ciclo) linear infinite; animation-delay: var(--atraso, 0s); }
+  .agora .elo i + i { animation-delay: calc(var(--atraso, 0s) + 1.4s); }
+  .agora .sinal { animation: acende var(--ciclo) linear infinite; animation-delay: var(--t, 0s); }
+  @keyframes fluxo { 0% { left: 4px; opacity: 1; } 77.7% { left: calc(100% - 8px); opacity: 1; } 79%, 100% { left: calc(100% - 8px); opacity: 0; } }
+  @keyframes no { 0% { background: var(--azul-claro); border-color: var(--azul-claro); } 28%, 100% { background: var(--noite); border-color: #a1b0c9; } }
+  @keyframes acende { 0% { color: var(--azul-claro); } 30%, 100% { color: var(--apagado); } }
+  @media (prefers-reduced-motion: reduce) { .agora .elo b { display: none; } .agora .elo i, .agora .sinal { animation: none; } }
   /* passar o mouse num card acende o elo que sai dele e o que chega nele */
   .agora > a:hover .elo::before, .agora > a:has(+ a:hover) .elo::before { background: var(--azul-claro); }
   .agora > a:hover .elo i, .agora > a:has(+ a:hover) .elo i { background: var(--azul); border-color: var(--azul); }
