@@ -77,7 +77,7 @@
     const e = arestas.find(a => a.i === i && a.j === j && a.k === k);
     if (!e) return;
     viva(e, 1);
-    cargas.push({ e, t0, el: el("rect", { width: 6, height: 6, class: "pulso", "aria-hidden": "true" }) });
+    cargas.push({ e, t0, el: el("rect", { x: e.a[0] - 3, y: e.a[1] - 3, width: 6, height: 6, class: "pulso", "aria-hidden": "true" }) });
   };
   const disparar = () => {
     if (!arestas.length) return;

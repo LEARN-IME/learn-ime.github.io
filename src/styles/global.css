@@ -183,13 +183,20 @@ body.claro .acao.cheia:hover { background: var(--azul-texto, var(--azul)); color
 .retrato.vazio span { position: absolute; left: 10px; bottom: 8px; color: var(--l-bebe); opacity: .8; }
 
 /* ---------- rodapé ---------- */
-.rod { background: var(--barra); border-top: 1px solid var(--regua); padding-block: 22px 12px; position: relative; z-index: 1; }
-/* logo encostada na margem esquerda, centrada na altura do bloco de texto */
-.rod .g { display: block; width: clamp(130px, 11vw, 170px); color: var(--fg); justify-self: start; align-self: center; }
+.rod { background: var(--barra); border-top: 1px solid var(--regua); padding-block: 18px; position: relative; z-index: 1; }
+/* rodapé em uma faixa baixa: logo na 1ª coluna da grade; links e endereços nas outras quatro, cada bloco
+   em duas colunas de duas linhas (o bloco de 4 linhas vira 2 + 2) */
+.rod .grade { align-items: center; }
+.rod .g { grid-column: 1 / 2; display: block; width: 104px; color: var(--fg); margin-block: -10px; }
 .rod .g svg { display: block; width: 100%; height: auto; }
-.rod ul { list-style: none; margin: 0; padding: 0 0 0 14px; display: grid; gap: 6px; align-content: start; }
+.rod .g { grid-row: 1; }
+/* links (2 × 2) e endereços juntos, encostados na margem direita, sem se espalhar pela largura */
+.rod .blocos { grid-column: 2 / 6; grid-row: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 14px clamp(40px, 5vw, 80px); padding-left: 14px; }
+.rod ul { list-style: none; margin: 0; padding: 0; display: grid; row-gap: 4px; font-size: 11.5px; }
+.rod li { white-space: nowrap; }
+.rod .links { grid-template-rows: repeat(2, auto); grid-auto-flow: column; column-gap: 20px; }
 .rod .local b { font-weight: 500; color: var(--fg); }
-.rod .local li:not(:first-child) { color: var(--sub); }
+.rod .local li { color: var(--sub); }
 
 :focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
 
@@ -201,9 +208,12 @@ body.claro .acao.cheia:hover { background: var(--azul-texto, var(--azul)); color
   .cab nav { display: none; grid-column: 1 / -1; flex-direction: column; padding: 8px 0 16px; }
   .cab.aberto .grade { height: auto; padding-block: 10px; }
   .cab.aberto nav { display: flex; }
-  .rod ul { padding-left: 0; }
-  .rod .grade { row-gap: 24px; }
-  .rod .g { justify-self: start; margin-bottom: 8px; }
+  .rod .grade { row-gap: 20px; }
+  .rod .g { grid-column: 1 / -1; margin: 0 0 4px; }
+  .rod .blocos { grid-column: 1 / -1; grid-row: auto; display: grid; gap: 16px; padding-left: 0; }
+  .rod .g { grid-row: auto; }
+  .rod ul { font-size: 12px; }
+  .rod li { white-space: normal; }
   .abertura .titulo-pag + .recuo, .abertura .titulo-pag + .lede { margin-top: 24px; }
   .grade > .sec + p.recuo { margin-top: 16px !important; }
 }

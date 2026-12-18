@@ -5,6 +5,11 @@ import logo from "../assets/marca/learn.svg?raw";
 import logoAnel from "../assets/marca/learn-anel.svg?raw";
 import site from "../data/site.json";
 import { u } from "../lib/util";
+// rodapé: cada local numa linha ("IME-USP · Rua do Matão, 1010"); o resto do endereço, se for igual para
+// todos (Cidade Universitária, São Paulo, SP), aparece uma vez só, numa linha própria
+const locais = site.locais ?? [];
+const caudas = locais.map((l) => (l.linhas ?? []).slice(1).join(", "));
+const caudaComum = caudas.length && caudas.every((c) => c === caudas[0]) ? caudas[0] : "";
 
 interface Props {
   titulo: string;
@@ -54,14 +59,19 @@ const tituloCompleto = pagina === "inicio" ? titulo : `${titulo} · LEARN`;
 
   <footer class="rod">
     <div class="grade">
-      <a class="g c1-3" href={u("/")} aria-label={`${site.nome}, início`} set:html={logoAnel} />
-      <ul class="mono">
-        <li><a href={site.instagram}>Instagram ↗</a></li>
-        {site.linkedin && <li><a href={site.linkedin}>LinkedIn ↗</a></li>}
-        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-        <li><a href={site.github}>GitHub ↗</a></li>
-      </ul>
-      {site.locais.map((l) => <ul class="mono local"><li><b>{l.nome}</b></li>{l.linhas.map((x) => <li>{x}</li>)}</ul>)}
+      <a class="g" href={u("/")} aria-label={`${site.nome}, início`} set:html={logoAnel} />
+      <div class="blocos">
+        <ul class="mono links">
+          <li><a href={site.instagram}>Instagram ↗</a></li>
+          {site.linkedin && <li><a href={site.linkedin}>LinkedIn ↗</a></li>}
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={site.github}>GitHub ↗</a></li>
+        </ul>
+        <ul class="mono local">
+          {locais.map((l, i) => <li><b>{l.nome}</b> · {(l.linhas ?? [])[0]}{!caudaComum && caudas[i] && `, ${caudas[i]}`}</li>)}
+          {caudaComum && <li class="cidade">{caudaComum}</li>}
+        </ul>
+      </div>
     </div>
   </footer>
 
