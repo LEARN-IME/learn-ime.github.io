@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import Retrato from "../components/Retrato.astro";
 import Avatar from "../components/Avatar.astro";
 import { getCollection } from "astro:content";
-import { u } from "../lib/util";
+import { u, grafo } from "../lib/util";
 import site from "../data/site.json";
 import { idPesquisa } from "../lib/pesquisas";
 
@@ -65,10 +65,21 @@ const rotulo = (t: string) => (t === "TCC" ? "TCC" : t.toLowerCase());
         {pesquisas.map((r, i) => (
           <a class="proj" id={r.id} href={u(r.data.link || "/pesquisa")} data-tipo={r.data.tipo}>
             <div class="topo-p mono"><span>{r.data.ano}</span><span class="tag" style="--c:var(--l-bebe)">{r.data.tipo}</span></div>
-            <div class="vitrine">
-              <Retrato foto={r.data.imagem} semente={i + 3} alt="" rotulo="" />
-              <div data-solido={r.data.solido} data-cor="var(--l-branco)" data-traco="1.5" aria-hidden="true"></div>
-            </div>
+            {r.data.imagem
+              ? <div class="vitrine com-imagem">
+                  <Retrato foto={r.data.imagem} semente={i + 3} alt="" rotulo="" />
+                  <div data-solido={r.data.solido} data-cor="var(--l-branco)" data-traco="1.5" aria-hidden="true"></div>
+                </div>
+              : (() => { const g = grafo(r.id); return (
+                  <div class="vitrine figura" aria-hidden="true">
+                    <svg viewBox={`0 0 ${g.W} ${g.H}`}>
+                      {g.arestas.map(([a, b]) => <line x1={a[0].toFixed(2)} y1={a[1].toFixed(2)} x2={b[0].toFixed(2)} y2={b[1].toFixed(2)} />)}
+                      {g.aoCentro.map(([a, b]) => <line class="hub" x1={a[0].toFixed(2)} y1={a[1].toFixed(2)} x2={b[0].toFixed(2)} y2={b[1].toFixed(2)} />)}
+                      {g.nos.map((p) => <circle class={p.cheio ? "cheio" : ""} cx={p.x.toFixed(2)} cy={p.y.toFixed(2)} r="1.7" />)}
+                    </svg>
+                    <div data-solido={r.data.solido} data-cor="var(--l-branco)" data-traco="1.4" data-vel=".6"></div>
+                  </div>
+                ); })()}
             <div class="quem"><Avatar foto={r.data.foto} nome={r.data.autores} tamanho={56} /><span>{r.data.autores}</span></div>
             <div><h3>{r.data.titulo}{r.data.link && " ↗"}</h3>{r.data.orientacao && <span class="sub mono" style="font-size:12.5px">orientação {r.data.orientacao}</span>}
               {conquistasDe.has(r.id) && (
@@ -151,9 +162,18 @@ bts.forEach((b) => b.addEventListener("click", () => {
   .pesq .vitrine { position: relative; margin-top: 16px; aspect-ratio: 4/3; overflow: hidden; }
   .pesq .vitrine .retrato { position: absolute; inset: 0; aspect-ratio: auto; transition: transform .6s cubic-bezier(.16,1,.3,1); }
   .pesq .proj:hover .vitrine .retrato { transform: scale(1.04); }
-  .pesq .vitrine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, transparent 45%, color-mix(in srgb, var(--noite) 80%, transparent)); pointer-events: none; }
-  .pesq .vitrine .retrato.vazio svg { opacity: .35; }
-  .pesq .vitrine [data-solido] { position: absolute; right: 6%; top: 8%; width: 40%; aspect-ratio: 1; z-index: 1; }
+  .pesq .com-imagem::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, transparent 45%, color-mix(in srgb, var(--noite) 80%, transparent)); pointer-events: none; }
+  .pesq .com-imagem [data-solido] { position: absolute; right: 6%; top: 8%; width: 40%; aspect-ratio: 1; z-index: 1; }
+  /* sem imagem: prancha de figura, como num artigo: papel milimetrado, eixos pelo centro e o sólido escolhido */
+  /* sem imagem: um grafo do próprio trabalho, com o sólido escolhido no centro, como nó principal */
+  .pesq .figura { background: #1a3765; --sol-fundo: #1a3765; }
+  .pesq .figura svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pesq .figura line { stroke: color-mix(in srgb, var(--l-bebe) 45%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .pesq .figura line.hub { stroke: color-mix(in srgb, var(--l-bebe) 75%, transparent); stroke-dasharray: 3 3; }
+  .pesq .figura circle { fill: #1a3765; stroke: var(--l-bebe); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .pesq .figura circle.cheio { fill: var(--l-bebe); }
+  .pesq .figura [data-solido] { position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; translate: -50% -50%; z-index: 1; transition: scale .6s cubic-bezier(.16,1,.3,1); }
+  .pesq .proj:hover .figura [data-solido] { scale: 1.06; }
   .pesq .quem { display: flex; align-items: center; gap: 12px; margin: -26px 0 14px 12px; position: relative; z-index: 2; }
   .pesq .quem span:last-child { padding-top: 26px; }
   .mural.pesq h3 { font-size: clamp(20px, 1.8vw, 26px); }

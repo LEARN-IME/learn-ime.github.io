@@ -26,7 +26,8 @@
     // Gradiente: pirâmide de base triangular (tetraedro regular) com a ponta para cima.
     // Gira em torno do próprio eixo, vista um pouco de cima: nunca fica de perfil (achatada).
     tetraedro: () => {
-      const R = 2.05, yb = R / 3, rb = R * Math.sqrt(8) / 3, dy = (R - yb) / 2;
+      // R menor que o original (2.05): assim a pirâmide fica do mesmo tamanho aparente dos outros sólidos
+      const R = 1.55, yb = R / 3, rb = R * Math.sqrt(8) / 3, dy = (R - yb) / 2;
       const V = [[0, -R + dy, 0], ...[0, 1, 2].map((k) => { const t = k * 2 * Math.PI / 3; return [rb * Math.cos(t), yb + dy, rb * Math.sin(t)]; })];
       return { V, E: [[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]], piramide: true };
     },
@@ -109,7 +110,11 @@
     const fundo = (() => { for (let n = el; n; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor; if (b && b !== "transparent" && !/rgba\(.*,\s*0\)$/.test(b)) return b; } return "#fff"; })();
     const faces = (F || []).map((f) => {
       const g = document.createElementNS(NS, "polygon");
-      g.style.stroke = cor; g.style.fill = el.dataset.fundo || fundo;
+      g.style.stroke = cor;
+      // a cor das faces segue --sol-fundo quando a página define (ex.: card que muda de cor no hover);
+      // senão, usa o fundo lido ao carregar
+      g.style.fill = el.dataset.fundo || `var(--sol-fundo, ${fundo})`;
+      g.style.transition = "fill .25s";
       g.setAttribute("stroke-width", traco);
       g.setAttribute("vector-effect", "non-scaling-stroke");
       g.setAttribute("stroke-linejoin", "round");
