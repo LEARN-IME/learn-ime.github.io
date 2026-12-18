@@ -91,7 +91,7 @@
   el.prepend(cv);
   const ctx = cv.getContext("2d");
   const painel = document.getElementById("arte-painel");
-  painel.innerHTML = `<span>pontos <b>${nPts}</b></span><span>passo <b id="df-t">${T}</b>/<b>${T}</b></span><span class="df-item">gerando <b id="df-f">…</b></span><span id="df-est" class="est">tirando ruído…</span>
+  painel.innerHTML = `<span>pontos <b>${nPts}</b></span><span>passo <b id="df-t">${T}</b>/<b>${T}</b></span><span class="df-item">gerando <b id="df-f">…</b></span><span id="df-est" class="est"><span data-fase="gerando" class="on">tirando ruído…</span><span data-fase="pronto">pronto</span><span data-fase="voltando">voltando ao ruído…</span></span>
     <span class="dica"><span class="com-mouse">clique para gerar o próximo</span><span class="com-toque">toque para gerar o próximo</span></span>`;
   const oT = document.getElementById("df-t"), oF = document.getElementById("df-f"), oEst = document.getElementById("df-est");
   const cor = (v) => { const m = v.match(/^var\((.+)\)$/); return m ? getComputedStyle(el).getPropertyValue(m[1]).trim() : v; };
@@ -139,7 +139,9 @@
   function textos() {
     oT.textContent = String(t).padStart(String(T).length, "0");
     oF.textContent = `${formas[forma].nome} · ${formas[forma].solido}`;
-    oEst.textContent = fase === "gerando" ? "tirando ruído…" : fase === "pronto" ? "pronto" : "voltando ao ruído…";
+    // os três estados ficam empilhados na mesma célula: a largura é sempre a do mais longo, nada quebra nem pula
+    const f = fase === "gerando" || fase === "pronto" ? fase : "voltando";
+    for (const e of oEst.children) e.classList.toggle("on", e.dataset.fase === f);
   }
   const proximo = () => { forma = (forma + 1) % formas.length; ruidoPuro(); };
 
