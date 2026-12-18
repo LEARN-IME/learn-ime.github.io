@@ -338,7 +338,6 @@ content:
       - { name: instagram, label: Instagram (link), type: string }
       - { name: github, label: GitHub (link), type: string }
       - { name: inscricao, label: Link do formulário de inscrição, type: string }
-      - { name: membros, label: Número de membros (aparece em Sobre; 0 esconde), type: number }
       - name: encontros
         label: Reuniões semanais
         type: object

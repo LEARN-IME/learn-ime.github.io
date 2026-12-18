@@ -13,7 +13,7 @@ const todasPessoas = (await getCollection("pessoas")).sort((a, b) => a.data.nome
 const pessoas = todasPessoas.filter((p) => !p.data.saida);
 // ex-membros: quem saiu mais recentemente primeiro
 const exMembros = todasPessoas.filter((p) => p.data.saida).sort((a, b) => b.data.saida! - a.data.saida! || a.data.nome.localeCompare(b.data.nome, "pt-BR"));
-// os números se atualizam sozinhos a partir do conteúdo; só "membros" vem de src/data/site.json
+// os números se atualizam sozinhos a partir do conteúdo; membros = integrantes em pessoas.yml sem ano de saída
 const todosEncontros = await getCollection("encontros");
 const hoje = new Date();
 // Estimativa dos encontros que já aconteceram: uma sexta por semana desde site.encontros.desde,
@@ -32,14 +32,14 @@ const passados = todosEncontros.filter((e) => e.data.data < hoje).length;
 const estimados = Math.max(estimarEncontros(), passados);
 const numeros: [string, number, string][] = [
   ["encontros", estimados >= 20 ? Math.floor(estimados / 10) * 10 : estimados, estimados >= 20 ? "+" : ""],
-  ["membros", site.membros, ""],
+  ["membros", pessoas.length, ""],
   ["projetos", (await getCollection("projetos")).length, ""],
   ["pesquisas", (await getCollection("pesquisas")).length, ""],
   ["edições", (await getCollection("edicoes")).length, ""],
 ].filter(([, n]) => Number(n) > 0) as [string, number, string][]; // números zerados não aparecem
 // animação do topo: o sólido de cada projeto (na ordem da página Projetos, com a cor do card) e de cada pesquisa
 // passos da difusão: (ex-membros + membros) × projetos × 10
-const passos = (exMembros.length + (Number(site.membros) || 0)) * (await getCollection("projetos")).length * 10;
+const passos = (exMembros.length + pessoas.length) * (await getCollection("projetos")).length * 10;
 const curto = (t: string) => (t.length > 34 ? t.slice(0, 32).trimEnd() + "…" : t);
 const itensArte = [
   ...(await getCollection("projetos")).sort((a, b) => a.data.ordem - b.data.ordem || (b.data.ano ?? 0) - (a.data.ano ?? 0))
