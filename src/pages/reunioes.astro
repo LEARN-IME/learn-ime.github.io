@@ -10,6 +10,7 @@ const T = { como: bruto.como ?? "", trilha: (bruto.trilha ?? []).map((c) => ({ .
 const cores = ["var(--l-bebe)", "var(--l-aco)", "#1a5797", "var(--l-azul-escuro)"];
 const hoje = new Date();
 const encontros = (await getCollection("encontros")).sort((a, b) => +a.data.data - +b.data.data);
+const enc = site.encontros as { quando: string; onde: string; ferias?: boolean; volta?: string };
 let proximo = 0; // destaca o primeiro encontro que ainda não aconteceu
 ---
 <Base titulo="Reuniões" pagina="reunioes" tema="claro">
@@ -17,7 +18,9 @@ let proximo = 0; // destaca o primeiro encontro que ainda não aconteceu
   <div class="grade hero">
     <div class="esq">
       <h1 class="titulo-pag">Reuniões</h1>
-      <p class="quando mono"><span>{site.encontros.quando}</span><span>{site.encontros.onde}</span></p>
+      {enc.ferias
+        ? <p class="quando mono ferias"><span>em férias · sem reuniões agora</span><span>{enc.volta ? `voltamos ${enc.volta}` : "voltamos no próximo semestre"}</span></p>
+        : <p class="quando mono"><span>{enc.quando}</span><span>{enc.onde}</span></p>}
       {T.como && <p class="lede" style="margin-top:20px">{T.como}</p>}
     </div>
     <div class="terreno" id="terreno" role="img" aria-label="Superfície de erro em wireframe: uma bolinha desce pelo gradiente até um mínimo"></div>
@@ -142,6 +145,7 @@ let proximo = 0; // destaca o primeiro encontro que ainda não aconteceu
   @media (max-width: 860px) { .hero .esq, .terreno, .painel { grid-column: 1 / -1; grid-row: auto; } .painel { padding-left: 0; } .camadas { grid-template-columns: 1fr 1fr; gap: 24px 0; } .agenda .quem, .agenda .local { display: none; } }
   .quando { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 28px 0 0; }
   .quando span:last-child { color: var(--sub); }
+  .quando.ferias span:first-child { color: var(--azul-texto); }
   .com-toque { display: none; }
   @media (hover: none) { .com-mouse { display: none; } .com-toque { display: inline; } }
 </style>

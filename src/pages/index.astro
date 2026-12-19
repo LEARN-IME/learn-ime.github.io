@@ -9,6 +9,8 @@ import { u, ddmm, dia, mes, n2 } from "../lib/util";
 const hoje = new Date();
 const encontro = (await getCollection("encontros")).filter((e) => e.data.data >= hoje).sort((a, b) => +a.data.data - +b.data.data)[0];
 // só o próximo evento futuro; sem nenhum marcado, o card some e os outros dividem a largura
+// férias (Configurações gerais > Reuniões semanais): o card avisa que não há reuniões e esconde o próximo tema
+const enc = site.encontros as { quando: string; onde: string; ferias?: boolean; volta?: string };
 const evento = (await getCollection("eventos")).filter((e) => e.data.data >= hoje).sort((a, b) => +a.data.data - +b.data.data)[0];
 const edicao = (await getCollection("edicoes")).sort((a, b) => b.data.numero - a.data.numero)[0];
 const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/eventos"], ["Projetos", "/projetos"], ["Pesquisa", "/pesquisa"], ["Conquistas", "/conquistas"], ["Gradiente", "/gradiente"], ["Participe", "/participe"]].map(([n, h]) => [n, u(h)]);
@@ -29,9 +31,9 @@ const saidas = [["Sobre", "/sobre"], ["Reuniões", "/reunioes"], ["Eventos", "/e
       <div class="agora c1-6">
         <a href={u("/reunioes")}>
           <span class="rot"><span class="mono apagado sinal">encontros semanais</span><span class="elo" aria-hidden="true"><i></i><i></i><b></b></span></span>
-          <h3>{site.encontros.quando}</h3>
-          <span class="sub">{site.encontros.onde}</span>
-          {encontro && (
+          <h3>{enc.ferias ? "Em férias" : enc.quando}</h3>
+          <span class="sub">{enc.ferias ? (enc.volta ? `Sem reuniões agora. Elas voltam ${enc.volta}.` : "Sem reuniões agora. Elas voltam no próximo semestre.") : enc.onde}</span>
+          {encontro && !enc.ferias && (
             <span class="prox">
               <span class="mono apagado">próximo tema · {ddmm(encontro.data.data)}</span>
               <span class="tema">{encontro.data.tema}</span>

@@ -346,6 +346,8 @@ content:
         fields:
           - { name: quando, label: Quando, type: string, description: "Ex.: Toda sexta, às 14h" }
           - { name: onde, label: Onde, type: string }
+          - { name: ferias, label: Estamos de férias, type: boolean, default: false, description: "Ligado: o site avisa, na página inicial e em Reuniões, que não há reuniões agora. Desligue quando o semestre voltar." }
+          - { name: volta, label: Quando as reuniões voltam (opcional), type: string, description: "Só aparece com as férias ligadas. Ex.: em março, dia 6 de março" }
           - { name: desde, label: Primeiro semestre com reuniões semanais, type: date, options: { format: yyyy-MM-dd }, description: "Usado para estimar quantas reuniões já aconteceram (Sobre > Em números)." }
       - name: locais
         label: Endereços (rodapé)
