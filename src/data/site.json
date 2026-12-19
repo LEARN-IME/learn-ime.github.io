@@ -5,7 +5,12 @@
   "instagram": "https://www.instagram.com/learnimeusp/",
   "linkedin": "https://www.linkedin.com/company/learn-usp",
   "github": "https://github.com/LEARN-IME/learn-ime.github.io",
-  "inscricao": "",
+  "encontros": {
+    "quando": "Toda sexta, às 14h",
+    "onde": "LabVision · CIAAM, InovaUSP",
+    "ferias": true,
+    "desde": "2022-08-01"
+  },
   "locais": [
     {
       "nome": "IME-USP",
@@ -23,11 +28,5 @@
         "São Paulo, SP"
       ]
     }
-  ],
-  "encontros": {
-    "quando": "Toda sexta, às 14h",
-    "onde": "LabVision · CIAAM, InovaUSP",
-    "ferias": false,
-    "desde": "2022-08-01"
-  }
+  ]
 }
